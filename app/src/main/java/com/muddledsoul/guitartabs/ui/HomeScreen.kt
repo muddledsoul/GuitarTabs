@@ -24,7 +24,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TabRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -50,9 +54,16 @@ fun HomeScreen(repository: Repository, onOpen: (Screen) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     val needle = query.trim().lowercase()
+    var showAbout by remember { mutableStateOf(false) }
+    if (showAbout) AboutDialog(repository) { showAbout = false }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Guitar Tabs", fontWeight = FontWeight.Bold) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Guitar Tabs", fontWeight = FontWeight.Bold) },
+                actions = { TextButton(onClick = { showAbout = true }) { Text("About") } },
+            )
+        },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             OutlinedTextField(
@@ -209,4 +220,26 @@ private fun EmptyMessage(text: String) {
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Text(text, color = Muted)
     }
+}
+
+@Composable
+private fun AboutDialog(repository: Repository, onDismiss: () -> Unit) {
+    val licenses = remember { repository.licenses() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        title = { Text("About") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Guitar Tabs works fully offline. ${repository.songs.size} songs are bundled.")
+                Text(
+                    "Open source licenses",
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+                )
+                Text("Chord voicings include shapes from chords-db by David Rubert.", modifier = Modifier.padding(bottom = 8.dp))
+                Text(licenses, color = Muted, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+    )
 }

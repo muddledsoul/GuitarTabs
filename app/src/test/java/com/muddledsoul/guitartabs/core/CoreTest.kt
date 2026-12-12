@@ -47,9 +47,22 @@ class CoreTest {
         }
     }
 
+    @Test fun libraryCanAddSuffixes() {
+        assertNull(Chord.parse("C69"))
+        Chord.extraSuffixes = setOf("69", "6/9")
+        try {
+            assertEquals("D69", Chord.transposeName("C69", 2))
+            assertEquals("D6/9", Chord.transposeName("C6/9", 2))
+            assertEquals(4, Chord.parse("C6/9/E")!!.bass)
+            assertNull(Chord.parse("Chorus"))
+        } finally {
+            Chord.extraSuffixes = emptySet()
+        }
+    }
+
     @Test fun barreGetsFingerOne() {
         val f = VoicingGenerator.generate(Chord.parse("F")!!).first()
-        assertEquals(1, f.barreFret)
+        assertEquals(listOf(Barre(1, 0, 5)), f.barres)
         assertEquals(listOf(1, 3, 4, 2, 1, 1), f.fingers)
     }
 

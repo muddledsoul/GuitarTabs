@@ -36,13 +36,16 @@ data class Chord(val root: Int, val suffix: String, val bass: Int?, val original
     fun tones(): List<Int>? = INTERVALS[normalise(suffix)]?.map { (root + it) % 12 }
 
     companion object {
-        private val PATTERN = Regex("^([A-G][#b]?)([^/]*)(?:/([A-G][#b]?))?$")
+        private val PATTERN = Regex("^([A-G][#b]?)(.*?)(?:/([A-G][#b]?))?$")
+
+        /** Extra chord suffixes the bundled chord library knows, for example "69" or "ø". */
+        @Volatile var extraSuffixes: Set<String> = emptySet()
 
         fun parse(name: String): Chord? {
             val m = PATTERN.matchEntire(name.trim()) ?: return null
             val root = Notes.pitchClass(m.groupValues[1]) ?: return null
             val suffix = m.groupValues[2]
-            if (!INTERVALS.containsKey(normalise(suffix))) return null
+            if (!INTERVALS.containsKey(normalise(suffix)) && suffix !in extraSuffixes && normalise(suffix) !in extraSuffixes) return null
             val bass = m.groupValues[3].takeIf { it.isNotEmpty() }?.let { Notes.pitchClass(it) }
             return Chord(root, suffix, bass, name.trim())
         }
@@ -53,7 +56,7 @@ data class Chord(val root: Int, val suffix: String, val bass: Int?, val original
             return parse(name)?.transposed(semitones)?.original ?: name
         }
 
-        private fun normalise(suffix: String): String =
+        fun normalise(suffix: String): String =
             suffix.replace("(", "").replace(")", "").replace(" ", "")
 
         private val INTERVALS: Map<String, List<Int>> = buildMap {

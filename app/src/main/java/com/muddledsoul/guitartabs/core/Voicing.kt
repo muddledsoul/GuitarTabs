@@ -4,7 +4,7 @@ package com.muddledsoul.guitartabs.core
  * One way to finger a chord. Lists run from the low E string to the high E string.
  * frets: -1 muted, 0 open, otherwise the fret number. fingers: 0 none, 1 to 4.
  */
-data class Voicing(val frets: List<Int>, val fingers: List<Int>, val barreFret: Int? = null) {
+data class Voicing(val frets: List<Int>, val fingers: List<Int>, val barres: List<Barre> = emptyList()) {
     val lowestFret: Int get() = frets.filter { it > 0 }.minOrNull() ?: 0
     val highestFret: Int get() = frets.maxOrNull() ?: 0
 
@@ -12,9 +12,12 @@ data class Voicing(val frets: List<Int>, val fingers: List<Int>, val barreFret: 
     val baseFret: Int get() = if (highestFret <= 4) 1 else lowestFret
 }
 
+/** A finger laid across several strings, from string index [from] to [to] (0 is the low E). */
+data class Barre(val fret: Int, val from: Int, val to: Int)
+
 /**
- * Works out playable voicings for any chord in standard tuning, so every chord
- * has diagrams even when the bundled chord library has no entry for it.
+ * Works out playable voicings for any chord in standard tuning, as a fallback
+ * for chords the bundled chord library has no entry for.
  */
 object VoicingGenerator {
     private val OPEN = listOf(4, 9, 2, 7, 11, 4) // E A D G B E as pitch classes
@@ -86,7 +89,7 @@ object VoicingGenerator {
         if (high - low > SPAN) return null
 
         val fingers = IntArray(6)
-        var barre: Int? = null
+        var barre: Barre? = null
         if (fretted.size <= 4) {
             fretted.sortedWith(compareBy({ frets[it] }, { it })).forEachIndexed { i, s -> fingers[s] = i + 1 }
         } else {
@@ -95,7 +98,7 @@ object VoicingGenerator {
             val others = fretted.filter { frets[it] > low }
             if (others.size > 3) return null
             if (others.any { it < barreStart }) return null
-            barre = low
+            barre = Barre(low, barreStart, last)
             fretted.filter { frets[it] == low }.forEach { fingers[it] = 1 }
             others.sortedWith(compareBy({ frets[it] }, { it })).forEachIndexed { i, s -> fingers[s] = i + 2 }
         }
@@ -111,6 +114,6 @@ object VoicingGenerator {
         if (!sounding.containsAll(tones)) score += 3
         if (barre != null) score += 1
         score += fretted.size * 0.1 // fewer fingers wins a tie
-        return Voicing(frets, fingers.toList(), barre) to score
+        return Voicing(frets, fingers.toList(), listOfNotNull(barre)) to score
     }
 }

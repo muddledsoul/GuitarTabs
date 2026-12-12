@@ -110,14 +110,14 @@ fun ChordDiagram(voicing: Voicing, modifier: Modifier = Modifier) {
         if (base > 1) centered("${base}fr", labelStyle, Offset(left * 0.45f, top + fretGap / 2))
 
         // The barre is drawn as one bar across the strings it covers.
-        voicing.barreFret?.let { fret ->
-            val strings = voicing.frets.indices.filter { voicing.fingers[it] == 1 && voicing.frets[it] == fret }
-            if (strings.size >= 2) {
-                val y = top + (fret - base + 0.5f) * fretGap
+        voicing.barres.forEach { barre ->
+            val row = barre.fret - base
+            if (row in 0 until FRETS_SHOWN && barre.to > barre.from) {
+                val y = top + (row + 0.5f) * fretGap
                 drawRoundRect(
                     color = Accent,
-                    topLeft = Offset(left + strings.first() * stringGap - dot, y - dot),
-                    size = Size((strings.last() - strings.first()) * stringGap + dot * 2, dot * 2),
+                    topLeft = Offset(left + barre.from * stringGap - dot, y - dot),
+                    size = Size((barre.to - barre.from) * stringGap + dot * 2, dot * 2),
                     cornerRadius = CornerRadius(dot, dot),
                 )
             }

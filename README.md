@@ -51,14 +51,9 @@ The 16 bundled songs are traditional or public domain, as a sample set until the
 
 ## Chord diagrams
 
-The app works out playable voicings for any chord it understands (`core/Voicing.kt`), so every chord has diagrams. To add hand-picked voicings that show first, create `app/src/main/assets/chords.json`:
+Voicings come from the chord library in `chords/` (648 chords, 8 voicings each, see `chords/README.md`). The app reads the copy at `app/src/main/assets/chords.json`, so after rebuilding the library, copy `chords/chords.json` over it. For a chord the library does not have, the app works out voicings itself (`core/Voicing.kt`).
 
-```json
-{ "chords": { "C": [ { "frets": [-1, 3, 2, 0, 1, 0], "fingers": [0, 3, 2, 0, 1, 0] },
-                     { "frets": [8, 10, 10, 9, 8, 8], "fingers": [1, 3, 4, 2, 1, 1], "barre": 8 } ] } }
-```
-
-Lists run from the low E string to the high E string. In `frets`, -1 is muted and 0 is open. In `fingers`, 0 means no finger.
+The library includes shapes from chords-db by David Rubert (MIT). Its license is in `app/src/main/assets/licenses/` and shows under About in the app.
 
 ## Code layout
 
