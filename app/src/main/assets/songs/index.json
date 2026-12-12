@@ -1,0 +1,148 @@
+{
+ "songs": [
+  {
+   "id": "amazing-grace",
+   "title": "Amazing Grace",
+   "artist": "John Newton",
+   "genre": "Gospel",
+   "key": "G",
+   "capo": 0,
+   "file": "amazing-grace.cho"
+  },
+  {
+   "id": "house-of-the-rising-sun",
+   "title": "House of the Rising Sun",
+   "artist": "Traditional",
+   "genre": "Folk",
+   "key": "Am",
+   "capo": 0,
+   "file": "house-of-the-rising-sun.cho"
+  },
+  {
+   "id": "scarborough-fair",
+   "title": "Scarborough Fair",
+   "artist": "Traditional",
+   "genre": "Folk",
+   "key": "Am",
+   "capo": 7,
+   "file": "scarborough-fair.cho"
+  },
+  {
+   "id": "wayfaring-stranger",
+   "title": "Wayfaring Stranger",
+   "artist": "Traditional",
+   "genre": "Folk",
+   "key": "Am",
+   "capo": 0,
+   "file": "wayfaring-stranger.cho"
+  },
+  {
+   "id": "oh-susanna",
+   "title": "Oh! Susanna",
+   "artist": "Stephen Foster",
+   "genre": "Folk",
+   "key": "G",
+   "capo": 0,
+   "file": "oh-susanna.cho"
+  },
+  {
+   "id": "hard-times",
+   "title": "Hard Times Come Again No More",
+   "artist": "Stephen Foster",
+   "genre": "Folk",
+   "key": "C",
+   "capo": 0,
+   "file": "hard-times.cho"
+  },
+  {
+   "id": "red-river-valley",
+   "title": "Red River Valley",
+   "artist": "Traditional",
+   "genre": "Country",
+   "key": "G",
+   "capo": 0,
+   "file": "red-river-valley.cho"
+  },
+  {
+   "id": "home-on-the-range",
+   "title": "Home on the Range",
+   "artist": "Traditional",
+   "genre": "Country",
+   "key": "G",
+   "capo": 0,
+   "file": "home-on-the-range.cho"
+  },
+  {
+   "id": "wildwood-flower",
+   "title": "Wildwood Flower",
+   "artist": "Traditional",
+   "genre": "Country",
+   "key": "C",
+   "capo": 0,
+   "file": "wildwood-flower.cho"
+  },
+  {
+   "id": "man-of-constant-sorrow",
+   "title": "Man of Constant Sorrow",
+   "artist": "Traditional",
+   "genre": "Country",
+   "key": "D",
+   "capo": 0,
+   "file": "man-of-constant-sorrow.cho"
+  },
+  {
+   "id": "will-the-circle-be-unbroken",
+   "title": "Will the Circle Be Unbroken",
+   "artist": "Ada R. Habershon",
+   "genre": "Gospel",
+   "key": "G",
+   "capo": 0,
+   "file": "will-the-circle-be-unbroken.cho"
+  },
+  {
+   "id": "st-james-infirmary",
+   "title": "St. James Infirmary",
+   "artist": "Traditional",
+   "genre": "Blues",
+   "key": "Am",
+   "capo": 0,
+   "file": "st-james-infirmary.cho"
+  },
+  {
+   "id": "careless-love",
+   "title": "Careless Love",
+   "artist": "Traditional",
+   "genre": "Blues",
+   "key": "E",
+   "capo": 0,
+   "file": "careless-love.cho"
+  },
+  {
+   "id": "midnight-special",
+   "title": "Midnight Special",
+   "artist": "Traditional",
+   "genre": "Blues",
+   "key": "D",
+   "capo": 0,
+   "file": "midnight-special.cho"
+  },
+  {
+   "id": "shenandoah",
+   "title": "Shenandoah",
+   "artist": "Traditional",
+   "genre": "Folk",
+   "key": "D",
+   "capo": 0,
+   "file": "shenandoah.cho"
+  },
+  {
+   "id": "banks-of-the-ohio",
+   "title": "Banks of the Ohio",
+   "artist": "Traditional",
+   "genre": "Country",
+   "key": "C",
+   "capo": 0,
+   "file": "banks-of-the-ohio.cho"
+  }
+ ]
+}
