@@ -54,7 +54,11 @@ Add `{tuning: Drop D}` (or `"tuning": "Drop D"` in `index.json`) for a song that
 
 `[G]` puts a chord over the next syllable, `{c: ...}` is a section heading, and `{sot}` to `{eot}` wraps tablature.
 
-The 16 bundled songs are traditional or public domain, as a sample set until the real catalog is ready.
+The 16 songs in `songs/` are traditional or public domain and have full lyrics.
+
+## Chords-only catalog
+
+`app/src/main/assets/catalog/` holds tens of thousands of popular songs as chords per section with no lyrics, taken from the [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) dataset (CC BY-NC 4.0, so non-commercial use only). `index.tsv` lists id, title, artist, genre and tags, and the `b<N>.txt` files hold the chords, 500 songs per file. `tools/build_catalog.py` writes these files from a list of picked songs and their titles.
 
 ## Chord diagrams
 

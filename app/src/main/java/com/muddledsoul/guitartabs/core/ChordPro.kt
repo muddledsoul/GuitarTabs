@@ -51,7 +51,7 @@ object ChordPro {
             when {
                 inTab -> lines.add(SongLine.Tab(line))
                 line.startsWith("#") -> {}
-                line.isBlank() -> if (lines.lastOrNull() != SongLine.Blank) lines.add(SongLine.Blank)
+                line.isBlank() -> if (lines.isNotEmpty() && lines.last() != SongLine.Blank) lines.add(SongLine.Blank)
                 else -> lines.add(SongLine.Lyric(parseLyric(line)))
             }
         }

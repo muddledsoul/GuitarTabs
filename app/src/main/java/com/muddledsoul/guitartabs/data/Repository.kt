@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.muddledsoul.guitartabs.core.Barre
+import com.muddledsoul.guitartabs.core.CatalogFormat
 import com.muddledsoul.guitartabs.core.Chord
 import com.muddledsoul.guitartabs.core.ChordPro
 import com.muddledsoul.guitartabs.core.SongLine
@@ -29,8 +30,14 @@ data class SongInfo(
     val tuning: String = "standard",
     /** True for a song the user imported on this phone, stored outside the APK. */
     val imported: Boolean = false,
+    /** Line number in the bundled chords-only catalog, or -1 for a song with its own file. */
+    val catalogLine: Int = -1,
+    /** Extra groups the song is listed under on the Genres tab, such as "Campfire & Party". */
+    val tags: List<String> = emptyList(),
 ) {
     val searchText: String = "$title $artist".lowercase()
+    val sortKey: String = title.lowercase()
+    val chordsOnly: Boolean get() = catalogLine >= 0
 }
 
 /**
@@ -49,7 +56,7 @@ class Repository(context: Context) {
     private val library: ChordLibrary? = loadChordLibrary()
 
     private val importDir = File(app.filesDir, "songs").apply { mkdirs() }
-    private val bundled: List<SongInfo> = loadIndex()
+    private val bundled: List<SongInfo> = loadIndex() + loadCatalog()
 
     var songs: List<SongInfo> by mutableStateOf(emptyList())
         private set
@@ -80,10 +87,15 @@ class Repository(context: Context) {
     private fun refresh() {
         val mine = myTuning.id
         // Songs in the user's tuning first, then by title.
-        val all = (bundled + loadImported()).sortedWith(compareBy({ it.tuning != mine }, { it.title.lowercase() }))
+        val all = (bundled + loadImported()).sortedWith(compareBy({ it.tuning != mine }, { it.sortKey }))
         byId = all.associateBy { it.id }
         artists = all.groupingBy { it.artist }.eachCount().toList().sortedBy { it.first.lowercase() }
-        genres = all.groupingBy { it.genre }.eachCount().toList().sortedBy { it.first.lowercase() }
+        val genreCounts = HashMap<String, Int>()
+        for (song in all) {
+            genreCounts[song.genre] = (genreCounts[song.genre] ?: 0) + 1
+            for (tag in song.tags) genreCounts[tag] = (genreCounts[tag] ?: 0) + 1
+        }
+        genres = genreCounts.toList().sortedBy { it.first.lowercase() }
         songs = all
     }
 
@@ -177,8 +189,11 @@ class Repository(context: Context) {
 
     fun song(id: String): SongInfo? = byId[id]
 
+    fun songsInGenre(name: String): List<SongInfo> = songs.filter { it.genre == name || name in it.tags }
+
     fun body(song: SongInfo): String = try {
-        if (song.imported) File(importDir, song.file).readText()
+        if (song.chordsOnly) catalogBody(song)
+        else if (song.imported) File(importDir, song.file).readText()
         else app.assets.open("songs/${song.file}").bufferedReader().use { it.readText() }
     } catch (e: Exception) {
         "{c: This song could not be loaded}"
@@ -210,6 +225,33 @@ class Repository(context: Context) {
             val fromLibrary = libraryFor(tuning)?.voicings(chord).orEmpty()
             fromLibrary.ifEmpty { VoicingGenerator.generate(chord, tuning.pitchClasses) }
         }
+    }
+
+    /**
+     * The chords-only catalog: assets/catalog/index.tsv has one line per song
+     * (id, title, artist, genre, tags), and the chords for line N are line N % 500
+     * of assets/catalog/b<N / 500>.txt, so opening a song reads one small file.
+     */
+    private fun loadCatalog(): List<SongInfo> = try {
+        app.assets.open("catalog/index.tsv").bufferedReader().useLines { lines ->
+            lines.mapIndexedNotNull { index, line ->
+                val parts = line.split('\t')
+                if (parts.size < 4) null
+                else SongInfo(
+                    id = parts[0], title = parts[1], artist = parts[2], genre = parts[3], key = "", capo = 0, file = "",
+                    catalogLine = index,
+                    tags = parts.getOrNull(4)?.takeIf { it.isNotEmpty() }?.split('|').orEmpty(),
+                )
+            }.toList()
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    private fun catalogBody(song: SongInfo): String {
+        val chunk = song.catalogLine / CATALOG_CHUNK
+        val line = app.assets.open("catalog/b$chunk.txt").bufferedReader().useLines { it.elementAt(song.catalogLine % CATALOG_CHUNK) }
+        return CatalogFormat.toChordPro(line, song.title, song.artist)
     }
 
     private fun loadIndex(): List<SongInfo> = try {
@@ -295,6 +337,7 @@ class Repository(context: Context) {
         const val KEY_SPEED = "scroll_speed"
         const val KEY_FONT = "font_size"
         const val KEY_TUNING = "my_tuning"
+        const val CATALOG_CHUNK = 500
         const val IMPORTED_GENRE = "My songs"
         const val MAX_IMPORT_CHARS = 200_000
         const val MAX_PACK_FILES = 20_000

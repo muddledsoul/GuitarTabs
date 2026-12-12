@@ -46,7 +46,7 @@ fun App(repository: Repository, sharedText: String? = null, onSharedTextHandled:
         )
         is Screen.Genre -> SongListScreen(
             title = screen.name,
-            songs = repository.songs.filter { it.genre == screen.name },
+            songs = repository.songsInGenre(screen.name),
             repository = repository,
             onBack = back,
             onOpen = open,

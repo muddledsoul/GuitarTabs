@@ -1,0 +1,8 @@
+Chord progressions in the bundled chords-only catalog come from the Chordonomicon dataset:
+Kantarelis, Thomas, Lyberatos, Dervakos and Stamou, "CHORDONOMICON: A Dataset of 666,000 Songs
+and their Chord Progressions", arXiv:2410.22046, 2024.
+https://huggingface.co/datasets/ailsntua/Chordonomicon
+Licensed under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0),
+https://creativecommons.org/licenses/by-nc/4.0/
+Chord names were converted to standard guitar spellings and songs were selected for this app.
+This app is for personal, non-commercial use.

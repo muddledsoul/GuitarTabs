@@ -290,6 +290,7 @@ private fun SongHeader(song: SongInfo, meta: Map<String, String>, transpose: Int
         if (capo > 0) add("Capo: fret $capo")
         add("Tuning: " + tuning.shortName)
         add(song.genre)
+        if (song.chordsOnly) add("Chords only")
     }
     Text(details.joinToString("   "), color = Muted, style = MaterialTheme.typography.bodySmall)
 }

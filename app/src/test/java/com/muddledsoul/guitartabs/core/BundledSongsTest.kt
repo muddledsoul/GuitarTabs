@@ -25,3 +25,20 @@ class BundledSongsTest {
         }
     }
 }
+
+/** Checks the chords-only catalog: the index and chord files line up and every chord name is one the app understands. */
+class CatalogTest {
+    @Test fun catalogIsConsistent() {
+        val dir = File("src/main/assets/catalog")
+        val index = File(dir, "index.tsv").readLines()
+        assertTrue("catalog is empty", index.isNotEmpty())
+        assertTrue(index.all { it.split('\t').size >= 4 })
+        assertTrue("song ids repeat", index.map { it.substringBefore('\t') }.toSet().size == index.size)
+        val bodies = (0..(index.size - 1) / 500).flatMap { File(dir, "b$it.txt").readLines() }
+        assertTrue("index has ${index.size} songs but there are ${bodies.size} chord lines", bodies.size == index.size)
+        val names = HashSet<String>()
+        for (line in bodies) for (section in line.split(';')) names.addAll(section.substringAfter('|').split(' '))
+        val unknown = names.filter { Chord.parse(it) == null }
+        assertTrue("unknown chords: $unknown", unknown.isEmpty())
+    }
+}

@@ -194,3 +194,15 @@ class TunerTest {
         assertEquals(6, Tuning.ALL.minOf { it.notes.size })
     }
 }
+
+class CatalogFormatTest {
+    @Test fun expandsACatalogLine() {
+        val song = ChordPro.parse(CatalogFormat.toChordPro("Intro|C G;Verse 1|F C E7 Am Dm;|G", "T", "A"))
+        assertEquals("T", song.meta["title"])
+        assertEquals(listOf("C", "G", "F", "E7", "Am", "Dm"), song.chords())
+        assertEquals(SongLine.Section("Intro"), song.lines[0])
+        val verse = song.lines.filterIsInstance<SongLine.Lyric>()[1]
+        val row = ChordLayout.layout(verse.segments, 40).single()
+        assertEquals(listOf(0, 6, 12, 18), row.chords.map { it.column })
+    }
+}
