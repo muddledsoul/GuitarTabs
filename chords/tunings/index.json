@@ -1,0 +1,134 @@
+{
+ "tunings": [
+  {
+   "id": "standard",
+   "name": "Standard (E A D G B E)",
+   "strings": [
+    "E2",
+    "A2",
+    "D3",
+    "G3",
+    "B3",
+    "E4"
+   ],
+   "file": "chords.json"
+  },
+  {
+   "id": "halfStepDown",
+   "name": "Half step down (Eb Ab Db Gb Bb Eb)",
+   "strings": [
+    "Eb2",
+    "Ab2",
+    "Db3",
+    "Gb3",
+    "Bb3",
+    "Eb4"
+   ],
+   "file": "tunings/halfStepDown.json"
+  },
+  {
+   "id": "wholeStepDown",
+   "name": "Whole step down (D G C F A D)",
+   "strings": [
+    "D2",
+    "G2",
+    "C3",
+    "F3",
+    "A3",
+    "D4"
+   ],
+   "file": "tunings/wholeStepDown.json"
+  },
+  {
+   "id": "dropD",
+   "name": "Drop D (D A D G B E)",
+   "strings": [
+    "D2",
+    "A2",
+    "D3",
+    "G3",
+    "B3",
+    "E4"
+   ],
+   "file": "tunings/dropD.json"
+  },
+  {
+   "id": "dropC",
+   "name": "Drop C (C G C F A D)",
+   "strings": [
+    "C2",
+    "G2",
+    "C3",
+    "F3",
+    "A3",
+    "D4"
+   ],
+   "file": "tunings/dropC.json"
+  },
+  {
+   "id": "dadgad",
+   "name": "DADGAD (D A D G A D)",
+   "strings": [
+    "D2",
+    "A2",
+    "D3",
+    "G3",
+    "A3",
+    "D4"
+   ],
+   "file": "tunings/dadgad.json"
+  },
+  {
+   "id": "openG",
+   "name": "Open G (D G D G B D)",
+   "strings": [
+    "D2",
+    "G2",
+    "D3",
+    "G3",
+    "B3",
+    "D4"
+   ],
+   "file": "tunings/openG.json"
+  },
+  {
+   "id": "openD",
+   "name": "Open D (D A D F# A D)",
+   "strings": [
+    "D2",
+    "A2",
+    "D3",
+    "F#3",
+    "A3",
+    "D4"
+   ],
+   "file": "tunings/openD.json"
+  },
+  {
+   "id": "openE",
+   "name": "Open E (E B E G# B E)",
+   "strings": [
+    "E2",
+    "B2",
+    "E3",
+    "G#3",
+    "B3",
+    "E4"
+   ],
+   "file": "tunings/openE.json"
+  },
+  {
+   "id": "openC",
+   "name": "Open C (C G C G C E)",
+   "strings": [
+    "C2",
+    "G2",
+    "C3",
+    "G3",
+    "C4",
+    "E4"
+   ],
+   "file": "tunings/openC.json"
+  }
+ ]
+}

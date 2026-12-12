@@ -23,6 +23,9 @@ data class Voicing(
         }
 }
 
+/** A tuning listed in chords.json; [file] is the asset path relative to chords.json. */
+data class TuningInfo(val id: String, val name: String, val strings: List<String>, val file: String)
+
 data class Barre(val fret: Int, val fromString: Int, val toString: Int)
 
 /** A parsed chord name such as "C#m7/G#". [suffix] is the canonical type id ("" = major). */
@@ -30,7 +33,18 @@ data class ChordName(val root: String, val suffix: String, val bass: String?) {
     override fun toString() = root + suffix + (bass?.let { "/$it" } ?: "")
 }
 
+/**
+ * One tuning's chord library. Load `chords.json` for standard tuning, or the file named in
+ * [tunings] (e.g. `tunings/openG.json`) for another tuning. Every file has the same format.
+ */
 class ChordLibrary(json: String) {
+    /** Tuning of this file, e.g. "openG". */
+    val tuningId: String
+    val tuningName: String
+    /** String pitches low to high, e.g. ["D2","G2","D3","G3","B3","D4"]. */
+    val tuningStrings: List<String>
+    /** All bundled tunings (listed in chords.json only; empty in the per-tuning files). */
+    val tunings: List<TuningInfo>
     private val roots: List<String>
     private val enharmonics: Map<String, String>
     private val aliasToType: Map<String, String>
@@ -40,6 +54,17 @@ class ChordLibrary(json: String) {
 
     init {
         val o = JSONObject(json)
+        val tu = o.getJSONObject("tuning")
+        tuningId = tu.optString("id", "standard")
+        tuningName = tu.getString("name")
+        val ts = tu.getJSONArray("strings")
+        tuningStrings = List(ts.length()) { ts.getString(it) }
+        val idx = o.optJSONArray("tunings")
+        tunings = if (idx == null) emptyList() else List(idx.length()) {
+            val t = idx.getJSONObject(it)
+            val st = t.getJSONArray("strings")
+            TuningInfo(t.getString("id"), t.getString("name"), List(st.length()) { i -> st.getString(i) }, t.getString("file"))
+        }
         val r = o.getJSONArray("roots")
         roots = List(r.length()) { r.getString(it) }
         val e = o.getJSONObject("enharmonics")

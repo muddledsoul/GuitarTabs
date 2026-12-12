@@ -1,12 +1,34 @@
 # Chord voicings library
 
 `chords.json` is an offline chord-diagram library for standard-tuning guitar, meant to be
-bundled in the Android app (copy it to `app/src/main/assets/chords.json`).
+bundled in the Android app (copy it to `app/src/main/assets/chords.json`, and the `tunings/`
+folder next to it).
+
+Alternate tunings each get their own file in the same format under `tunings/`:
+
+| id | tuning | file | where the shapes come from |
+| --- | --- | --- | --- |
+| standard | E A D G B E | `chords.json` | curated + generated |
+| halfStepDown | Eb Ab Db Gb Bb Eb | `tunings/halfStepDown.json` | standard shapes, names moved down 1 semitone |
+| wholeStepDown | D G C F A D | `tunings/wholeStepDown.json` | standard shapes, names moved down 2 |
+| dropD | D A D G B E | `tunings/dropD.json` | generated |
+| dropC | C G C F A D | `tunings/dropC.json` | Drop D shapes, names moved down 2 |
+| dadgad | D A D G A D | `tunings/dadgad.json` | generated |
+| openG | D G D G B D | `tunings/openG.json` | generated |
+| openD | D A D F# A D | `tunings/openD.json` | generated |
+| openE | E B E G# B E | `tunings/openE.json` | Open D shapes, names moved up 2 |
+| openC | C G C G C E | `tunings/openC.json` | generated |
+
+`chords.json` lists them all under `"tunings"` (also in `tunings/index.json`). Chord names in
+every file are the **sounding** pitch: in half-step-down, the open "E shape" is filed under Eb.
+In the open tunings and DADGAD a chord may have its open fifth ringing in the bass (open G's
+`0 0 0 0 0 0` is G with a low D), since that is how those tunings are played. Each chord in an
+alternate tuning lists its best-scoring shape first, then the rest low to high.
 
 * 12 roots × 32 chord types = 384 chords, plus 264 major/minor slash chords (every bass note)
 * 8 voicings per chord (5,128 total), spread from the nut up to fret 15
 * fret positions, finger numbers and barres for every voicing
-* 281 KB raw, about 44 KB gzipped (APK assets are compressed)
+* 281 KB raw, about 44 KB gzipped (APK assets are compressed); all 10 tunings together are about 2.8 MB raw, roughly 430 KB in the APK
 
 `android/ChordLibrary.kt` loads the file, parses chord names as they appear in tabs
 (`Am7`, `C#m(maj7)`, `Dsus`, `Bø`, `G/B`, `E7(#9)`…), looks up voicings and transposes names.
@@ -25,14 +47,16 @@ It only needs `org.json`, which Android already includes.
    4-note chords, no open strings in high shapes except an open bass) and ranks them.
    It fills each chord up to 8 voicings, preferring new areas of the neck. These are marked `"s":"g"`.
 
-`build-report.txt` lists every curated shape that was dropped or repaired, and why.
+The build plays every shipped shape back through the real string pitches of its tuning and
+fails if any note is wrong. `build-report.txt` lists every curated shape that was dropped or repaired, and why.
 
 ## Format
 
 ```jsonc
 {
   "format": 1,
-  "tuning": {"name": "standard", "strings": ["E2","A2","D3","G3","B3","E4"]},
+  "tuning": {"id": "standard", "name": "Standard (E A D G B E)", "strings": ["E2","A2","D3","G3","B3","E4"]},
+  "tunings": [{"id":"dropD","name":"Drop D (D A D G B E)","strings":[...],"file":"tunings/dropD.json"}, ...],  // chords.json only
   "roots": ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"],
   "enharmonics": {"Db":"C#", "D#":"Eb", ...},        // map other spellings onto roots
   "types": [{"id":"m7","name":"minor 7th","intervals":[0,3,7,10],
@@ -50,7 +74,7 @@ It only needs `org.json`, which Android already includes.
 }
 ```
 
-Per voicing (arrays are indexed by string, **0 = low E (6th string) … 5 = high e**):
+Per voicing (arrays are indexed by string, **0 = lowest (6th) string … 5 = highest (1st)**):
 
 | key | meaning |
 | --- | --- |
@@ -86,6 +110,7 @@ sus2, sus4, 7sus4, 9sus4, add9, madd9, add11, 9, m9, maj9, 7b9, 7#9, 11, m11, 13
 ```sh
 python3 chords/tools/build_chords.py          # writes chords.json and build-report.txt
 python3 chords/tools/preview.py C Am "D/F#" > /tmp/chords.html   # draw diagrams to check by eye
+python3 chords/tools/preview.py --tuning openG G C D > /tmp/openg.html
 ```
 
 Tunables (voicings per chord, highest fret, max stretch) are constants at the top of the script.

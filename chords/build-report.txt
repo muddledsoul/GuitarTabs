@@ -1,4 +1,14 @@
-chords: 648  curated voicings: 2376  generated voicings: 2752
+standard       chords: 648  curated voicings: 2376  generated voicings: 2752
+halfStepDown   chords: 648  curated voicings: 2376  generated voicings: 2752
+wholeStepDown  chords: 648  curated voicings: 2376  generated voicings: 2752
+dropD          chords: 648  curated voicings: 0  generated voicings: 5156
+dropC          chords: 648  curated voicings: 0  generated voicings: 5156
+dadgad         chords: 648  curated voicings: 0  generated voicings: 5051
+openG          chords: 648  curated voicings: 0  generated voicings: 5071
+openD          chords: 648  curated voicings: 0  generated voicings: 5095
+openE          chords: 648  curated voicings: 0  generated voicings: 5095
+openC          chords: 648  curated voicings: 0  generated voicings: 4970
+
 drop curated C        x x 5 5 5 8: bass is G not C
 repair curated Cm       3 3 5 5 4 3 -> x 3 5 5 4 3
 repair curated C69      x 10 10 9 10 10 -> x x 10 9 10 10
@@ -345,3 +355,14 @@ repair curated B11      2 2 2 2 4 2 -> x 2 2 2 4 2
 repair curated B11      9 9 9 9 10 11 -> x x 9 9 10 11
 drop curated B13      2 2 2 2 4 4: foreign notes E
 drop curated B13      7 7 7 8 9 9: foreign notes E
+few voicings (2) openG Ebm9
+few voicings (2) openG F#m9
+few voicings (2) openG Bbm9
+few voicings (2) openC C#/F#
+few voicings (2) openC D/Ab
+few voicings (2) openC F#/B
+few voicings (2) openC A/F
+few voicings (2) openC Bb/E
+few voicings (2) openC Bb/F#
+few voicings (2) openC B/E
+few voicings (2) openC B/F

@@ -23,9 +23,35 @@ CHORDS_DB = os.path.join(ROOT, "third_party", "chords-db", "guitar.json")
 OUT = os.path.join(ROOT, "chords.json")
 REPORT = os.path.join(ROOT, "build-report.txt")
 
-# String 0 = low E (6th string) ... string 5 = high e (1st string).
-TUNING_NAMES = ["E2", "A2", "D3", "G3", "B3", "E4"]
+# String 0 = lowest (6th string) ... string 5 = highest (1st string).
+# id, display name, string pitches low to high, derive-from (tuning id, semitone shift) or None.
+# Derived tunings are a whole-guitar shift of another tuning: identical shapes, chord names
+# moved by the shift, so they keep the curated shapes.
+TUNINGS = [
+    ("standard", "Standard (E A D G B E)", ["E2", "A2", "D3", "G3", "B3", "E4"], None),
+    ("halfStepDown", "Half step down (Eb Ab Db Gb Bb Eb)", ["Eb2", "Ab2", "Db3", "Gb3", "Bb3", "Eb4"], ("standard", -1)),
+    ("wholeStepDown", "Whole step down (D G C F A D)", ["D2", "G2", "C3", "F3", "A3", "D4"], ("standard", -2)),
+    ("dropD", "Drop D (D A D G B E)", ["D2", "A2", "D3", "G3", "B3", "E4"], None),
+    ("dropC", "Drop C (C G C F A D)", ["C2", "G2", "C3", "F3", "A3", "D4"], ("dropD", -2)),
+    ("dadgad", "DADGAD (D A D G A D)", ["D2", "A2", "D3", "G3", "A3", "D4"], None),
+    ("openG", "Open G (D G D G B D)", ["D2", "G2", "D3", "G3", "B3", "D4"], None),
+    ("openD", "Open D (D A D F# A D)", ["D2", "A2", "D3", "F#3", "A3", "D4"], None),
+    ("openE", "Open E (E B E G# B E)", ["E2", "B2", "E3", "G#3", "B3", "E4"], ("openD", 2)),
+    ("openC", "Open C (C G C G C E)", ["C2", "G2", "C3", "G3", "C4", "E4"], None),
+]
+NOTE_PC = {"C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6,
+           "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11}
+
+
+def note_midi(n):
+    return 12 * (int(n[-1]) + 1) + NOTE_PC[n[:-1]]
+
+
+# Set per tuning by build_tuning(); the generator and checker read these.
 TUNING_MIDI = [40, 45, 50, 55, 59, 64]
+ALT_TUNING = False
+DRONE_TUNINGS = {"dadgad", "openG", "openD", "openE", "openC"}
+DRONE = False   # allow an open fifth in the bass (open tunings only)
 
 ROOTS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 PC = {n: i for i, n in enumerate(ROOTS)}
@@ -160,7 +186,10 @@ def sounded(frets):
 
 
 def check_voicing(frets, root_pc, intervals, required, bass_pc=None):
-    """Return None if the voicing is a correct spelling, else a reason string."""
+    """Return None if the voicing is a correct spelling, else a reason string.
+
+    In alternate tunings a chord may also have its fifth in the bass when that bass
+    is an open string (e.g. G strummed open in open G has a low D drone)."""
     notes = sounded(frets)
     if len(notes) < 2:
         return "fewer than 2 notes"
@@ -178,6 +207,10 @@ def check_voicing(frets, root_pc, intervals, required, bass_pc=None):
     if missing:
         return "missing " + ",".join(ROOTS[p] for p in sorted(missing))
     lowest = min(m for _, m in notes)
+    low_string = min(s for s, _ in notes)
+    if (DRONE and bass_pc is None and 7 in intervals and frets[low_string] == 0
+            and lowest % 12 == (root_pc + 7) % 12):
+        return None
     if lowest % 12 != want_bass:
         return "bass is " + ROOTS[lowest % 12] + " not " + ROOTS[want_bass]
     return None
@@ -206,12 +239,14 @@ def score(frets, fingers, barres, root_pc, intervals, required, bass_pc):
     sc += 0.45 * used_fingers
     sc += 0.12 * min_f
     sc += 1.2 * len(optional - pcs)          # e.g. missing fifth
-    if opens and min_f > 4:
+    if opens and min_f > 4 and not ALT_TUNING:
         sc += 1.5 * opens                     # open strings with a high shape: awkward
     else:
         sc -= 0.4 * opens
     if frets[5] < 0:
         sc += 0.6                             # muted high e
+    if min(m for _, m in notes) % 12 != (root_pc if bass_pc is None else bass_pc):
+        sc += 0.8                             # open fifth drone in the bass
     if barres and opens == 0:
         sc += 0.3
     # top voice: prefer root, 3rd or 5th over tensions on top for basic triads
@@ -255,7 +290,8 @@ def generate(root_pc, type_id, bass_pc=None):
             if interior > (1 if len(intervals) >= 4 else 0):
                 continue
             # open strings only make sense near the nut, or as an open bass note
-            if fretted and max(fretted) > 5 and any(frets[s] == 0 for s in played[1:]):
+            # (open and alternate tunings are built around ringing open strings, so allow them there)
+            if not ALT_TUNING and fretted and max(fretted) > 5 and any(frets[s] == 0 for s in played[1:]):
                 continue
             if check_voicing(frets, root_pc, intervals, required, bass_pc):
                 continue
@@ -364,12 +400,10 @@ def fmt(frets):
     return " ".join("x" if f < 0 else str(f) for f in frets)
 
 
-def main():
-    db = load_db()
-    log = []
+def build_tuning(tid, db, log, stats):
+    """Build {root: {suffix: [voicings]}} for one non-derived tuning."""
+    use_curated = tid == "standard"
     chords = {}
-    stats = {"curated": 0, "generated": 0, "chords": 0}
-
     jobs = []
     for root in ROOTS:
         for t in TYPES:
@@ -384,55 +418,125 @@ def main():
         bass_pc = PC[bass] if bass else None
         suffix = type_id + ("/" + bass if bass else "")
         label = root + suffix
-        if bass:
+        positions = []
+        if use_curated and bass:
             db_suffix = ("m" if type_id == "m" else "") + "/" + bass
             # chords-db spells some basses differently
             positions = db.get((root, db_suffix)) or db.get((root, ("m" if type_id == "m" else "") + "/" + {"Eb": "D#", "Ab": "G#"}.get(bass, bass))) or []
-        else:
+        elif use_curated:
             db_suffix = next((k for k, v in DB_SUFFIX_MAP.items() if v == type_id), None)
             positions = db.get((root, db_suffix), []) if db_suffix else []
         curated = db_voicings(positions, root_pc, type_id, bass_pc, log, label)
         cands = generate(root_pc, type_id, bass_pc)
         voicings = pick_diverse(cands, curated[:MAX_VOICINGS], MAX_VOICINGS)
         if not voicings:
-            log.append("EMPTY " + label)
+            log.append("EMPTY %s %s" % (tid, label))
             continue
         # curated shapes keep chords-db's order (most common first); generated follow, low to high
         voicings.sort(key=lambda v: (v.get("s") == "g", region(v["f"]) if v.get("s") == "g" else 0))
+        if not curated and len(voicings) > 1:
+            # no curated shape to lead with: put the best-scoring one first
+            best = min(voicings, key=lambda v: v["_score"])
+            voicings.remove(best)
+            voicings.insert(0, best)
         for v in voicings:
             v.pop("_score", None)
             if not v["b"]:
                 del v["b"]
-            # final sanity check on everything we ship
-            t = TYPE_BY_ID[type_id]
-            assert check_voicing(v["f"], root_pc, t[2], t[3], bass_pc) is None, (label, v)
-            stats["generated" if v.get("s") == "g" else "curated"] += 1
         chords.setdefault(root, {})[suffix] = voicings
-        stats["chords"] += 1
         if len(voicings) < 3:
-            log.append("few voicings (%d) %s" % (len(voicings), label))
+            log.append("few voicings (%d) %s %s" % (len(voicings), tid, label))
+    return chords
 
-    lib = {
-        "format": 1,
-        "instrument": "guitar",
-        "tuning": {"name": "standard", "strings": TUNING_NAMES},
-        "stringOrder": "index 0 = low E (6th string), index 5 = high e (1st string)",
-        "roots": ROOTS,
-        "enharmonics": ENHARMONIC,
-        "types": [
-            {"id": t[0], "name": t[1], "intervals": t[2], "aliases": t[4]} for t in TYPES
-        ],
-        "slashBaseTypes": SLASH_BASE_TYPES,
-        "attribution": "Curated voicings from chords-db by David Rubert (MIT License, https://github.com/tombatossals/chords-db). Voicings marked s=g are generated.",
-        "chords": chords,
-    }
+
+def shift_chords(chords, shift):
+    """Chords for a tuning that is `shift` semitones from the source: same shapes, renamed."""
+    def mv(n):
+        return ROOTS[(PC[n] + shift) % 12]
+    out = {}
+    for root, by in chords.items():
+        for suffix, vs in by.items():
+            if "/" in suffix:
+                base, bass = suffix.split("/")
+                suffix = base + "/" + mv(bass)
+            out.setdefault(mv(root), {})[suffix] = [dict(v) for v in vs]
+    return out
+
+
+def verify(tid, chords):
+    """Check every shipped voicing against the tuning's real pitches."""
+    n = {"curated": 0, "generated": 0, "chords": 0}
+    for root, by in chords.items():
+        for suffix, vs in by.items():
+            type_id, _, bass = suffix.partition("/")
+            t = TYPE_BY_ID[type_id]
+            for v in vs:
+                why = check_voicing(v["f"], PC[root], t[2], t[3], PC[bass] if bass else None)
+                assert why is None, (tid, root + suffix, v, why)
+                n["generated" if v.get("s") == "g" else "curated"] += 1
+            n["chords"] += 1
+    return n
+
+
+def main():
+    global TUNING_MIDI, ALT_TUNING, DRONE
+    db = load_db()
+    log = []
+    built = {}
+    lines = []
+    index = []
+    for tid, name, strings, derive in TUNINGS:
+        TUNING_MIDI = [note_midi(x) for x in strings]
+        ALT_TUNING = tid != "standard"
+        DRONE = tid in DRONE_TUNINGS
+        if derive:
+            src, shift = derive
+            src_midi = [note_midi(x) for x in next(t[2] for t in TUNINGS if t[0] == src)]
+            assert [a - b for a, b in zip(TUNING_MIDI, src_midi)] == [shift] * 6, tid
+            chords = shift_chords(built[src], shift)
+        else:
+            chords = build_tuning(tid, db, log, None)
+        built[tid] = chords
+        stats = verify(tid, chords)
+        lines.append("%-14s chords: %d  curated voicings: %d  generated voicings: %d" % (
+            tid, stats["chords"], stats["curated"], stats["generated"]))
+        print(lines[-1])
+
+        out = OUT if tid == "standard" else os.path.join(ROOT, "tunings", tid + ".json")
+        index.append({"id": tid, "name": name, "strings": strings,
+                      "file": os.path.relpath(out, ROOT).replace(os.sep, "/")})
+        lib = {
+            "format": 1,
+            "instrument": "guitar",
+            "tuning": {"id": tid, "name": name, "strings": strings},
+            "stringOrder": "index 0 = lowest (6th) string, index 5 = highest (1st) string",
+            "roots": ROOTS,
+            "enharmonics": ENHARMONIC,
+            "types": [
+                {"id": t[0], "name": t[1], "intervals": t[2], "aliases": t[4]} for t in TYPES
+            ],
+            "slashBaseTypes": SLASH_BASE_TYPES,
+            "attribution": "Curated voicings from chords-db by David Rubert (MIT License, https://github.com/tombatossals/chords-db). Voicings marked s=g are generated.",
+            "chords": chords,
+        }
+        if tid == "standard":
+            lib["tunings"] = index  # filled in fully below
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "w") as fh:
+            json.dump(lib, fh, separators=(",", ":"), ensure_ascii=False)
+        print("  wrote", os.path.relpath(out, ROOT), os.path.getsize(out), "bytes")
+
+    # rewrite standard with the complete tunings index
+    with open(OUT) as fh:
+        lib = json.load(fh)
+    lib["tunings"] = index
     with open(OUT, "w") as fh:
         json.dump(lib, fh, separators=(",", ":"), ensure_ascii=False)
+    with open(os.path.join(ROOT, "tunings", "index.json"), "w") as fh:
+        json.dump({"tunings": index}, fh, indent=1, ensure_ascii=False)
     with open(REPORT, "w") as fh:
-        fh.write("chords: %(chords)d  curated voicings: %(curated)d  generated voicings: %(generated)d\n" % stats)
+        fh.write("\n".join(lines) + "\n\n")
         fh.write("\n".join(log) + "\n")
-    print("chords %(chords)d, curated %(curated)d, generated %(generated)d" % stats)
-    print("wrote", OUT, os.path.getsize(OUT), "bytes")
 
 
 if __name__ == "__main__":
