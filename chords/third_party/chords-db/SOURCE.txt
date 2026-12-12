@@ -1,0 +1,1 @@
+Source: https://github.com/tombatossals/chords-db commit df06fa7b425cf5fd29485ff6591236b3557e3fac (v0.6.0), file lib/guitar.json. MIT License, see LICENSE.

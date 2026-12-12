@@ -1,0 +1,347 @@
+chords: 648  curated voicings: 2376  generated voicings: 2752
+drop curated C        x x 5 5 5 8: bass is G not C
+repair curated Cm       3 3 5 5 4 3 -> x 3 5 5 4 3
+repair curated C69      x 10 10 9 10 10 -> x x 10 9 10 10
+repair curated Cm69     x 10 10 8 10 10 -> x x 10 8 10 10
+drop curated C7       x x 5 5 5 6: bass is G not C
+repair curated Cmaj7    3 3 2 0 0 0 -> x 3 2 0 0 0
+repair curated Cmaj7    3 3 5 4 5 3 -> x 3 5 4 5 3
+drop curated Cmaj7    x x 5 5 5 7: bass is G not C
+repair curated Cm7      3 3 5 3 4 3 -> x 3 5 3 4 3
+drop curated Cm7      x x 5 5 4 6: bass is G not C
+repair curated Cmmaj7   3 3 5 4 4 3 -> x 3 5 4 4 3
+drop curated Cm7b5    x x 4 5 4 6: bass is F# not C
+drop curated Cdim7    x x 1 2 1 2: bass is Eb not C
+drop curated C7b5     x x 2 3 1 2: bass is E not C
+repair curated Csus2    3 3 5 5 3 3 -> x 3 5 5 3 3
+repair curated Csus4    3 3 5 5 6 3 -> x 3 5 5 6 3
+repair curated C7sus4   3 3 5 3 6 3 -> x 3 5 3 6 3
+drop curated C7sus4   x x 5 5 6 6: bass is G not C
+drop curated C9       0 3 2 0 3 0: missing Bb
+repair curated C9       3 3 2 3 3 3 -> x 3 2 3 3 3
+drop curated C9       8 10 8 7 8 10: missing E
+drop curated Cm9      x 6 8 7 8 8: bass is Eb not C
+repair curated Cmaj9    3 3 2 4 3 x -> x 3 2 4 3 x
+drop curated Cmaj9    0 5 5 5 5 7: bass is E not C
+drop curated C13      3 3 3 3 5 5: foreign notes F
+repair curated C#       4 4 6 6 6 4 -> x 4 6 6 6 4
+repair curated C#m      4 4 6 6 5 4 -> x 4 6 6 5 4
+drop curated C#m6     x x 6 6 5 6: bass is Ab not C#
+repair curated C#m69    x 11 11 9 11 11 -> x x 11 9 11 11
+repair curated C#maj7   4 4 6 5 6 4 -> x 4 6 5 6 4
+drop curated C#m7     x x 6 6 5 7: bass is Ab not C#
+repair curated C#mmaj7  4 4 6 5 5 4 -> x 4 6 5 5 4
+repair curated C#mmaj7  x 11 11 13 13 12 -> x x 11 13 13 12
+drop curated C#m7b5   x x 5 6 5 7: bass is G not C#
+drop curated C#dim7   x x 2 3 2 3: bass is E not C#
+drop curated C#aug    x 4 4 4 2 2: foreign notes F#,B
+drop curated C#aug    4 4 6 4 7 4: foreign notes F#,Ab,B
+drop curated C#7b5    x x 12 13 13 14: foreign notes C,D,F#,Ab
+repair curated C#sus2   4 4 6 6 4 4 -> x 4 6 6 4 4
+refinger curated C#sus2   9 6 6 8 9 x
+repair curated C#sus2   11 11 11 13 14 11 -> x x 11 13 14 11
+repair curated C#sus4   4 4 6 6 7 4 -> x 4 6 6 7 4
+refinger curated C#sus4   9 x 6 6 7 9
+repair curated C#7sus4  4 4 6 4 7 4 -> x 4 6 4 7 4
+repair curated C#9      4 4 3 4 4 4 -> x 4 3 4 4 4
+drop curated C#m9     x 6 6 6 5 7: bass is Eb not C#
+drop curated C#m9     x 7 9 8 9 9: bass is E not C#
+drop curated C#7b9    x x 9 10 9 10: missing C#
+drop curated C#7#9    x 8 9 9 9 9: bass is F not C#
+drop curated C#11     x 4 3 0 0 4: foreign notes G
+drop curated C#11     x 4 5 4 6 4: foreign notes G
+drop curated C#11     9 8 9 8 8 9: foreign notes G
+drop curated C#11     9 10 9 10 9 9: foreign notes G
+drop curated C#13     x 4 3 3 0 2: foreign notes F#
+drop curated C#13     4 4 4 4 6 6: foreign notes F#
+drop curated C#13     9 9 9 10 11 11: foreign notes F#
+repair curated Dm       5 5 7 7 6 5 -> x 5 7 7 6 5
+drop curated Dm       x 8 7 7 6 x: bass is F not D
+drop curated D6       7 9 7 7 10 7: bass is B not D
+repair curated D69      x 12 12 11 12 12 -> x x 12 11 12 12
+repair curated Dm69     x 12 12 10 12 12 -> x x 12 10 12 12
+repair curated D7       5 5 7 5 7 5 -> x 5 7 5 7 5
+repair curated Dmaj7    5 5 7 6 7 5 -> x 5 7 6 7 5
+drop curated Dmaj7    x x 7 7 7 9: bass is A not D
+drop curated Dm7      x x 7 7 6 8: bass is A not D
+drop curated Dmmaj7   x 5 3 2 2 0: foreign notes E
+repair curated Dmmaj7   5 5 7 6 6 5 -> x 5 7 6 6 5
+drop curated D7b5     x x 4 5 3 4: bass is F# not D
+drop curated Dsus2    x x 2 2 3 5: bass is E not D
+repair curated Dsus2    5 5 7 7 5 5 -> x 5 7 7 5 5
+drop curated Dsus2    x 7 7 7 10 10: bass is E not D
+repair curated Dsus4    5 5 7 7 8 5 -> x 5 7 7 8 5
+repair curated D7sus4   5 5 7 5 8 5 -> x 5 7 5 8 5
+repair curated D9       5 5 4 5 5 5 -> x 5 4 5 5 5
+drop curated Dm9      1 0 0 2 1 0: bass is F not D
+drop curated Dmaj9    x 5 4 6 4 x: foreign notes Eb
+drop curated D7#9     0 0 0 10 7 8: foreign notes E
+drop curated D7#9     x 8 7 7 7 8: bass is F not D
+drop curated D11      x 9 7 7 8 8: bass is F# not D
+drop curated D13      5 5 5 5 7 7: foreign notes G
+drop curated Eb       x x 8 8 8 11: bass is Bb not Eb
+drop curated Ebm      x x 4 3 4 2: bass is F# not Eb
+repair curated Ebm      6 6 8 8 7 6 -> x 6 8 8 7 6
+repair curated Ebm6     x 1 1 3 1 2 -> x x 1 3 1 2
+drop curated Ebm6     x x 8 8 7 8: bass is Bb not Eb
+drop curated Eb69     x 3 3 3 4 3: bass is C not Eb
+drop curated Ebm69    2 x 1 3 1 1: bass is F# not Eb
+drop curated Ebm69    11 9 10 10 9 9: foreign notes C#,Ab
+drop curated Eb7      x x 8 8 8 9: bass is Bb not Eb
+repair curated Ebmaj7   x 1 1 3 3 3 -> x x 1 3 3 3
+repair curated Ebmaj7   6 6 8 7 8 6 -> x 6 8 7 8 6
+drop curated Ebmaj7   x x 8 8 8 10: bass is Bb not Eb
+repair curated Ebm7     6 6 8 6 7 6 -> x 6 8 6 7 6
+drop curated Ebm7     x x 8 8 7 9: bass is Bb not Eb
+drop curated Ebm7b5   x x 7 8 7 9: bass is A not Eb
+drop curated Ebdim7   x x 7 8 7 8: bass is A not Eb
+drop curated Ebaug    x x 5 4 4 3: bass is G not Eb
+drop curated Eb7b5    x x 5 6 4 5: bass is G not Eb
+drop curated Eb7b5    x 6 7 6 8 6: foreign notes Bb
+repair curated Ebsus2   1 1 1 3 4 1 -> x x 1 3 4 1
+repair curated Ebsus2   6 6 8 8 6 6 -> x 6 8 8 6 6
+repair curated Ebsus4   6 6 8 8 9 6 -> x 6 8 8 9 6
+drop curated Ebsus4   x x 8 8 9 x: bass is Bb not Eb
+repair curated Eb7sus4  6 6 8 6 9 6 -> x 6 8 6 9 6
+drop curated Ebmadd9  x x 4 3 4 1: bass is F# not Eb
+drop curated Ebm9     x x 8 10 7 9: missing Eb
+drop curated Ebm9     x 9 11 10 11 11: bass is F# not Eb
+drop curated Ebmaj9   x 8 8 8 8 10: bass is F not Eb
+drop curated Ebmaj9   x x 12 12 11 13: missing Eb
+drop curated Eb7#9    x 9 8 8 8 9: bass is F# not Eb
+repair curated Eb11     1 1 1 1 2 3 -> x x 1 1 2 3
+drop curated Eb11     0 6 6 6 8 6: foreign notes E
+drop curated Eb13     6 6 6 6 8 8: foreign notes Ab
+drop curated Eb13     11 10 10 0 9 9: foreign notes Ab
+drop curated Eb13     11 11 11 12 13 13: foreign notes Ab
+drop curated Em6      x x 9 9 8 9: bass is B not E
+drop curated E69      x 9 9 9 9 9: bass is F# not E
+drop curated Em69     3 x 2 4 2 2: bass is G not E
+repair curated E7       7 7 9 7 9 7 -> x 7 9 7 9 7
+drop curated E7       x x 9 9 9 10: bass is B not E
+repair curated Emaj7    7 7 9 8 9 7 -> x 7 9 8 9 7
+repair curated Em7      7 7 9 7 8 7 -> x 7 9 7 8 7
+drop curated Em7      x x 9 9 8 10: bass is B not E
+repair curated Emmaj7   7 7 9 8 8 7 -> x 7 9 8 8 7
+drop curated Em7b5    x x 8 9 8 10: bass is Bb not E
+drop curated E7b5     x x 6 7 5 6: bass is Ab not E
+repair curated Esus2    2 2 2 4 5 2 -> x x 2 4 5 2
+repair curated Esus4    7 7 9 9 10 7 -> x 7 9 9 10 7
+drop curated Esus4    x x 9 9 10 0: bass is B not E
+repair curated E7sus4   7 7 9 7 10 7 -> x 7 9 7 10 7
+drop curated E7sus4   x x 9 9 10 10: bass is B not E
+drop curated Emadd9   x x 3 1 1 3: foreign notes C,F,Ab
+drop curated Emadd9   x 8 6 5 8 x: foreign notes C,F,Ab
+drop curated Emadd9   x 8 6 0 6 8: foreign notes C,F,Ab
+drop curated Emadd9   x 8 10 0 9 8: foreign notes C,F,Ab
+drop curated E9       4 x 2 4 3 2: bass is Ab not E
+repair curated E9       7 7 6 7 7 7 -> x 7 6 7 7 7
+drop curated Emaj9    4 2 2 4 4 2: bass is Ab not E
+drop curated Emaj9    x x 9 11 9 11: missing E
+drop curated E13      0 0 0 1 2 2: foreign notes A
+drop curated E13      7 7 7 7 9 9: foreign notes A
+repair curated F6       x 3 3 5 3 5 -> x x 3 5 3 5
+repair curated F6       8 8 10 10 10 10 -> x 8 10 10 10 10
+drop curated Fm6      x x 10 10 9 10: bass is C not F
+drop curated F69      x 5 5 5 6 5: bass is D not F
+drop curated Fm69     4 x 3 5 3 3: bass is Ab not F
+repair curated F7       x 3 3 5 4 5 -> x x 3 5 4 5
+repair curated F7       8 8 10 8 10 8 -> x 8 10 8 10 8
+drop curated F7       x x 10 10 10 11: bass is C not F
+repair curated Fmaj7    x 3 3 5 5 5 -> x x 3 5 5 5
+repair curated Fmaj7    8 8 10 9 10 8 -> x 8 10 9 10 8
+repair curated Fm7      8 8 10 8 9 8 -> x 8 10 8 9 8
+drop curated Fm7      x x 10 10 9 11: bass is C not F
+repair curated Fmmaj7   8 8 10 9 9 8 -> x 8 10 9 9 8
+repair curated Fdim7    7 8 9 7 9 7 -> x 8 9 7 9 7
+drop curated F7b5     x x 7 8 6 7: bass is A not F
+repair curated Fsus2    3 3 3 5 6 3 -> x x 3 5 6 3
+repair curated Fsus2    8 8 10 10 8 8 -> x 8 10 10 8 8
+repair curated Fsus4    8 8 10 10 11 8 -> x 8 10 10 11 8
+drop curated Fsus4    x x 10 10 11 x: bass is C not F
+repair curated F7sus4   6 8 8 8 6 6 -> x 8 8 8 6 6
+repair curated F7sus4   8 8 10 8 11 8 -> x 8 10 8 11 8
+drop curated F7sus4   x x 10 10 11 11: bass is C not F
+repair curated F9       8 8 7 8 8 8 -> x 8 7 8 8 8
+drop curated F9       x 10 10 10 10 11: bass is G not F
+repair curated Fm9      x 3 3 0 4 4 -> x x 3 0 4 4
+drop curated Fmaj9    x x 2 2 1 3: missing F
+drop curated Fmaj9    x x 10 12 10 12: missing F
+drop curated F7#9     x 11 10 10 10 11: bass is Ab not F
+repair curated F11      3 3 3 3 4 5 -> x x 3 3 4 5
+drop curated F13      1 1 1 2 3 3: foreign notes Bb
+drop curated F13      8 8 8 8 10 10: foreign notes Bb
+repair curated F#       x 4 4 6 7 6 -> x x 4 6 7 6
+repair curated F#       6 9 8 6 7 6 -> x 9 8 6 7 6
+repair curated F#       9 9 11 11 11 9 -> x 9 11 11 11 9
+repair curated F#m      x 4 4 6 7 5 -> x x 4 6 7 5
+drop curated F#m      x x 7 6 7 5: bass is A not F#
+repair curated F#m      9 9 11 11 10 9 -> x 9 11 11 10 9
+repair curated F#6      x 4 4 6 4 6 -> x x 4 6 4 6
+repair curated F#m6     x 4 4 6 4 5 -> x x 4 6 4 5
+drop curated F#69     x 6 6 6 7 6: bass is Eb not F#
+drop curated F#m69    5 4 4 6 4 4: bass is A not F#
+repair curated F#7      x 4 4 6 5 6 -> x x 4 6 5 6
+repair curated F#7      9 9 11 9 11 9 -> x 9 11 9 11 9
+repair curated F#maj7   x 4 4 6 6 6 -> x x 4 6 6 6
+repair curated F#maj7   9 9 11 10 11 9 -> x 9 11 10 11 9
+repair curated F#m7     9 9 11 9 10 9 -> x 9 11 9 10 9
+drop curated F#m7     x x 11 11 10 12: bass is C# not F#
+repair curated F#mmaj7  x 4 4 6 6 5 -> x x 4 6 6 5
+repair curated F#mmaj7  9 9 11 10 10 9 -> x 9 11 10 10 9
+drop curated F#m7b5   x x 10 11 10 12: bass is C not F#
+repair curated F#dim7   8 9 10 8 10 8 -> x 9 10 8 10 8
+drop curated F#7b5    x 7 8 9 7 8: bass is E not F#
+repair curated F#sus2   4 4 4 6 7 4 -> x x 4 6 7 4
+repair curated F#sus2   9 9 11 11 9 9 -> x 9 11 11 9 9
+repair curated F#sus4   x 4 4 6 7 7 -> x x 4 6 7 7
+repair curated F#sus4   9 9 11 11 12 9 -> x 9 11 11 12 9
+drop curated F#sus4   x x 11 11 12 14: bass is C# not F#
+repair curated F#7sus4  9 9 11 9 12 9 -> x 9 11 9 12 9
+repair curated F#9      9 9 8 9 9 9 -> x 9 8 9 9 9
+drop curated F#9      x 11 11 11 11 12: bass is Ab not F#
+drop curated F#m9     x x 11 13 10 12: missing F#
+repair curated F#maj9   9 9 8 10 9 x -> x 9 8 10 9 x
+repair curated F#11     4 4 4 4 5 6 -> x x 4 4 5 6
+drop curated F#13     2 2 1 3 0 0: foreign notes B
+drop curated F#13     2 2 2 3 4 4: foreign notes B
+drop curated F#13     9 9 9 9 11 11: foreign notes B
+repair curated G        7 10 9 7 8 7 -> x 10 9 7 8 7
+repair curated Gm       10 10 12 12 11 10 -> x 10 12 12 11 10
+repair curated G6       x 5 5 7 5 7 -> x x 5 7 5 7
+repair curated Gm6      x 5 5 7 5 6 -> x x 5 7 5 6
+repair curated G69      x 5 5 4 5 5 -> x x 5 4 5 5
+repair curated Gm69     x 5 5 3 5 5 -> x x 5 3 5 5
+drop curated Gm69     6 5 5 7 5 5: bass is Bb not G
+repair curated G7       x 5 5 7 6 7 -> x x 5 7 6 7
+repair curated G7       10 10 12 10 12 10 -> x 10 12 10 12 10
+repair curated Gmaj7    x 5 5 7 7 7 -> x x 5 7 7 7
+repair curated Gm7      x 5 5 7 6 6 -> x x 5 7 6 6
+repair curated Gm7      10 10 12 10 11 10 -> x 10 12 10 11 10
+repair curated Gmmaj7   x 5 5 7 7 6 -> x x 5 7 7 6
+refinger curated Gdim     x 10 8 x 8 9
+repair curated Gsus2    5 5 5 7 8 5 -> x x 5 7 8 5
+repair curated Gsus2    10 10 12 12 10 10 -> x 10 12 12 10 10
+repair curated Gsus4    x 5 5 7 8 8 -> x x 5 7 8 8
+repair curated Gsus4    10 10 12 12 13 10 -> x 10 12 12 13 10
+repair curated G7sus4   10 10 12 10 13 10 -> x 10 12 10 13 10
+drop curated Gadd9    x x 3 2 1 4: foreign notes C,F,Ab
+repair curated G9       10 10 9 10 10 10 -> x 10 9 10 10 10
+drop curated Gmaj9    x x 4 4 3 5: missing G
+repair curated G7#9     x 5 5 4 6 6 -> x x 5 4 6 6
+repair curated G11      5 5 5 5 6 7 -> x x 5 5 6 7
+drop curated Gm11     x x 5 5 7 7: foreign notes F#,B
+repair curated Ab       x 6 6 8 9 8 -> x x 6 8 9 8
+repair curated Ab       8 11 10 8 9 8 -> x 11 10 8 9 8
+drop curated Abm      x x 9 8 9 7: bass is B not Ab
+repair curated Abm      11 11 13 13 12 11 -> x 11 13 13 12 11
+drop curated Ab6      x 3 1 1 1 1: bass is C not Ab
+repair curated Ab6      x 6 6 8 6 8 -> x x 6 8 6 8
+repair curated Abm6     x 6 6 8 6 7 -> x x 6 8 6 7
+drop curated Ab69     x 1 1 1 1 1: bass is Bb not Ab
+drop curated Abm69    7 6 6 8 6 6: bass is B not Ab
+drop curated Ab7      x x 1 1 1 2: bass is Eb not Ab
+repair curated Ab7      x 6 6 8 7 8 -> x x 6 8 7 8
+repair curated Ab7      11 11 13 11 13 11 -> x 11 13 11 13 11
+repair curated Abmaj7   x 6 6 8 8 8 -> x x 6 8 8 8
+repair curated Abmaj7   11 11 13 12 13 11 -> x 11 13 12 13 11
+repair curated Abm7     x 6 6 8 7 7 -> x x 6 8 7 7
+repair curated Abm7     11 11 13 11 12 11 -> x 11 13 11 12 11
+drop curated Abmmaj7  x 2 1 1 4 3: bass is B not Ab
+repair curated Abmmaj7  x 6 6 8 8 7 -> x x 6 8 8 7
+drop curated Abm7b5   x x 0 1 0 2: bass is D not Ab
+drop curated Abdim7   x x 0 1 0 1: bass is D not Ab
+repair curated Abdim7   10 11 12 10 12 10 -> x 11 12 10 12 10
+drop curated Ab7b5    x 9 10 11 9 10: bass is F# not Ab
+repair curated Absus2   6 6 6 8 9 6 -> x x 6 8 9 6
+repair curated Absus2   11 11 13 13 11 11 -> x 11 13 13 11 11
+drop curated Absus4   x x 1 1 2 4: bass is Eb not Ab
+repair curated Absus4   x 6 6 8 9 9 -> x x 6 8 9 9
+repair curated Absus4   11 11 13 13 14 11 -> x 11 13 13 14 11
+drop curated Ab7sus4  x x 1 1 2 2: bass is Eb not Ab
+repair curated Ab7sus4  11 11 13 11 14 11 -> x 11 13 11 14 11
+repair curated Ab9      11 11 10 11 11 11 -> x 11 10 11 11 11
+drop curated Abm9     7 9 8 8 9 7: bass is B not Ab
+drop curated Abmaj9   x 1 1 1 1 3: bass is Bb not Ab
+repair curated Abmaj9   11 11 10 12 11 x -> x 11 10 12 11 x
+drop curated Ab7b9    x 0 1 1 1 2: bass is A not Ab
+drop curated Ab7b9    x x 4 5 4 5: missing Ab
+repair curated Ab11     6 6 6 6 7 8 -> x x 6 6 7 8
+drop curated Ab13     4 4 4 5 6 6: foreign notes C#
+repair curated Am6      x 7 7 9 7 8 -> x x 7 9 7 8
+repair curated A69      x 7 7 6 7 7 -> x x 7 6 7 7
+repair curated Am7      x 7 7 9 8 8 -> x x 7 9 8 8
+repair curated Ammaj7   x 7 7 9 9 8 -> x x 7 9 9 8
+drop curated Adim     5 3 x 4 3 x: foreign notes D,B
+drop curated A7b5     x 10 11 12 10 11: bass is G not A
+repair curated Asus2    7 7 7 9 10 7 -> x x 7 9 10 7
+repair curated Asus4    x 7 7 9 10 10 -> x x 7 9 10 10
+repair curated Amaj9    12 12 11 13 12 x -> x 12 11 13 12 x
+repair curated A11      7 7 7 7 8 9 -> x x 7 7 8 9
+drop curated A13      5 4 4 0 3 0: foreign notes D
+repair curated Bb       x 8 8 10 11 10 -> x x 8 10 11 10
+drop curated Bb6      6 8 x 7 8 6: bad fingering
+drop curated Bb6      x 13 11 11 10 x: foreign notes C#,F#,A
+drop curated Bbm6     x 4 5 3 6 x: bass is C# not Bb
+repair curated Bb69     x 8 8 7 8 8 -> x x 8 7 8 8
+drop curated Bbm69    9 x 8 10 8 8: bass is C# not Bb
+repair curated Bb7      x 8 8 10 9 10 -> x x 8 10 9 10
+drop curated Bbmaj7   x x 3 3 3 5: bass is F not Bb
+repair curated Bbmaj7   x 8 8 10 10 10 -> x x 8 10 10 10
+drop curated Bbm7     5 x 5 5 5 x: foreign notes C,E,G,A
+drop curated Bbm7     x x 3 3 2 4: bass is F not Bb
+repair curated Bbm7     x 8 8 10 9 9 -> x x 8 10 9 9
+repair curated Bbmmaj7  x 8 8 10 10 9 -> x x 8 10 10 9
+drop curated Bbm7b5   x x 2 3 2 4: bass is E not Bb
+drop curated Bbdim7   x x 2 3 2 3: bass is E not Bb
+repair curated Bbsus2   1 1 3 3 1 1 -> x 1 3 3 1 1
+repair curated Bbsus2   8 8 8 10 11 8 -> x x 8 10 11 8
+drop curated Bbsus4   x x 3 3 4 6: bass is F not Bb
+repair curated Bbsus4   x 8 8 10 11 11 -> x x 8 10 11 11
+drop curated Bb7sus4  x x 3 3 4 4: bass is F not Bb
+drop curated Bbmadd9  x 4 3 3 1 x: bass is C# not Bb
+drop curated Bbm9     x x 3 5 2 4: missing Bb
+repair curated Bbmaj9   1 1 0 2 1 x -> x 1 0 2 1 x
+repair curated Bb11     8 8 8 8 9 10 -> x x 8 8 9 10
+drop curated Bb13     6 5 0 0 4 4: foreign notes Eb
+drop curated Bb13     6 6 6 7 8 8: foreign notes Eb
+repair curated B        2 2 4 4 4 2 -> x 2 4 4 4 2
+drop curated B        x x 4 4 4 7: bass is F# not B
+repair curated B        x 9 9 11 12 11 -> x x 9 11 12 11
+repair curated Bm       2 2 4 4 3 2 -> x 2 4 4 3 2
+drop curated Bm       x x 12 11 12 10: bass is D not B
+repair curated Bm6      2 2 0 1 0 2 -> x 2 0 1 0 2
+drop curated Bm6      x x 4 4 3 4: bass is F# not B
+repair curated B69      x 9 9 8 9 9 -> x x 9 8 9 9
+drop curated Bm69     x 5 6 6 7 7: bass is D not B
+drop curated Bm69     10 x 9 11 9 9: bass is D not B
+repair curated B7       2 2 4 2 4 2 -> x 2 4 2 4 2
+drop curated B7       x x 4 4 4 5: bass is F# not B
+repair curated Bmaj7    2 2 4 3 4 2 -> x 2 4 3 4 2
+drop curated Bmaj7    x x 4 4 4 6: bass is F# not B
+repair curated Bmaj7    x 9 9 11 11 11 -> x x 9 11 11 11
+repair curated Bm7      2 2 4 2 3 2 -> x 2 4 2 3 2
+drop curated Bm7      x x 4 4 3 5: bass is F# not B
+repair curated Bm7      x 9 9 11 10 10 -> x x 9 11 10 10
+repair curated Bmmaj7   2 2 4 3 3 2 -> x 2 4 3 3 2
+repair curated Bmmaj7   x 9 9 11 11 10 -> x x 9 11 11 10
+drop curated Bdim7    x x 3 4 3 4: bass is F not B
+drop curated Baug     x x 5 4 4 3: bass is G not B
+drop curated Baug     x 14 13 12 12 0: foreign notes E
+refinger curated Baug7    x 2 5 2 4 3
+repair curated Bsus2    2 2 4 4 2 2 -> x 2 4 4 2 2
+repair curated Bsus2    9 9 9 11 12 9 -> x x 9 11 12 9
+repair curated Bsus4    2 2 4 4 5 2 -> x 2 4 4 5 2
+drop curated Bsus4    x x 4 4 5 7: bass is F# not B
+repair curated Bsus4    x 9 9 11 12 12 -> x x 9 11 12 12
+repair curated B7sus4   2 2 4 2 5 2 -> x 2 4 2 5 2
+drop curated B7sus4   x x 4 4 5 5: bass is F# not B
+drop curated Bmadd9   x 5 4 4 2 x: bass is D not B
+drop curated Bm9      x 4 4 4 3 5: bass is C# not B
+drop curated Bm9      10 12 11 11 12 10: bass is D not B
+repair curated Bmaj9    2 2 1 3 2 x -> x 2 1 3 2 x
+drop curated Bmaj9    x x 4 6 4 6: missing B
+repair curated B11      2 2 2 2 4 2 -> x 2 2 2 4 2
+repair curated B11      9 9 9 9 10 11 -> x x 9 9 10 11
+drop curated B13      2 2 2 2 4 4: foreign notes E
+drop curated B13      7 7 7 8 9 9: foreign notes E
