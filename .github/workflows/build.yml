@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,3 +24,15 @@ jobs:
         with:
           name: GuitarTabs-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish the APK as a test release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          tag="v${version}-build${{ github.run_number }}"
+          apk="GuitarTabs-${version}-build${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
+            --title "Guitar Tabs ${version} test build ${{ github.run_number }}" \
+            --notes "Test build from branch ${GITHUB_REF_NAME}. Download the APK below, open it on your phone and allow the install."

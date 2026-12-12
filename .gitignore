@@ -9,3 +9,4 @@ captures/
 .cxx/
 .kotlin/
 *.keystore
+!app/debug.keystore
