@@ -1,6 +1,6 @@
 # Guitar Tabs
 
-An offline guitar tabs app for Android, in the style of a chords-over-lyrics tab site. Everything it shows is bundled in the APK, so it needs no network and asks for no permissions.
+An offline guitar tabs app for Android, in the style of a chords-over-lyrics tab site. Everything it shows is stored on the phone. It goes online only when you press Check for updates in Settings, and it uses the microphone only in the tuner.
 
 ## What it does
 
@@ -14,6 +14,7 @@ An offline guitar tabs app for Android, in the style of a chords-over-lyrics tab
 - Tuner: listens through the microphone and covers standard, drop D, half and whole step down, double drop D, DADGAD, open G, D, E, A and C, and drop C
 - My tuning: pick the tuning your guitar is in, and songs in that tuning sort to the top while chord diagrams show shapes for it
 - Save a song from a web page: select its text, then copy and paste it in, or share it to the app
+- Check for updates: a button in Settings looks at this repo's GitHub releases and installs a newer build. Nothing else in the app uses the network.
 - Add songs: import your own text files (chords over lyrics, ChordPro or tabs) or a zip pack of them, with links to sites where chord sheets can be found. Imported songs are stored on the phone, not in the APK.
 
 ## Build it

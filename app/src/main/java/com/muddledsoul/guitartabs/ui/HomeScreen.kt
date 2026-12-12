@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.muddledsoul.guitartabs.core.Tuning
 import com.muddledsoul.guitartabs.data.Repository
+import com.muddledsoul.guitartabs.data.Updater
 import com.muddledsoul.guitartabs.data.SongInfo
 
 private val TABS = listOf("Songs", "Artists", "Genres", "Favorites")
@@ -171,7 +172,7 @@ fun HomeScreen(repository: Repository, onOpen: (Screen) -> Unit) {
                 actions = {
                     TextButton(onClick = { showImport = true }) { Text("Add") }
                     TextButton(onClick = { onOpen(Screen.Tuner) }) { Text("Tuner") }
-                    TextButton(onClick = { showAbout = true }) { Text("About") }
+                    TextButton(onClick = { showAbout = true }) { Text("Settings") }
                 },
             )
         },
@@ -338,16 +339,85 @@ private fun EmptyMessage(text: String) {
     }
 }
 
+private sealed interface UpdateState {
+    data object Idle : UpdateState
+    data object Checking : UpdateState
+    data object UpToDate : UpdateState
+    data class Available(val release: Updater.Release) : UpdateState
+    data class Downloading(val progress: Float) : UpdateState
+    data class Failed(val message: String) : UpdateState
+}
+
 @Composable
 private fun AboutDialog(repository: Repository, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val licenses = remember { repository.licenses() }
+    val build = remember { Updater.installedBuild(context) }
+    var update by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        title = { Text("About") },
+        title = { Text("Settings") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Guitar Tabs works fully offline, with ${repository.songs.size} songs on this phone. Use Add to bring in your own chord sheets or tabs from text files.")
+                Text("My tuning", fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 4.dp))
+                TuningPicker(repository.myTuning) { repository.chooseTuning(it) }
+
+                Text("Updates", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
+                Text(
+                    "Version ${Updater.installedVersion(context)}, build $build. The app only goes online when you press this button.",
+                    color = Muted,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                val busy = update is UpdateState.Checking || update is UpdateState.Downloading
+                Button(
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    onClick = {
+                        val available = (update as? UpdateState.Available)?.release
+                        scope.launch {
+                            try {
+                                if (available == null) {
+                                    update = UpdateState.Checking
+                                    val latest = withContext(Dispatchers.IO) { Updater.latest() }
+                                    update = if (latest != null && latest.build > build) UpdateState.Available(latest) else UpdateState.UpToDate
+                                } else {
+                                    update = UpdateState.Downloading(0f)
+                                    val apk = withContext(Dispatchers.IO) {
+                                        Updater.download(context, available) { update = UpdateState.Downloading(it) }
+                                    }
+                                    update = UpdateState.Idle
+                                    Updater.install(context, apk)
+                                }
+                            } catch (e: Exception) {
+                                update = UpdateState.Failed("Could not reach GitHub. Check that you are online and try again.")
+                            }
+                        }
+                    },
+                ) {
+                    Text(
+                        when (val state = update) {
+                            UpdateState.Checking -> "Checking"
+                            is UpdateState.Available -> "Download and install build ${state.release.build}"
+                            is UpdateState.Downloading -> "Downloading ${(state.progress * 100).toInt()}%"
+                            else -> "Check for updates"
+                        }
+                    )
+                }
+                when (val state = update) {
+                    UpdateState.UpToDate -> Text("You have the newest build.", modifier = Modifier.padding(top = 4.dp))
+                    is UpdateState.Available -> Text(
+                        "${state.release.name} is available (${state.release.sizeBytes / 1_000_000} MB). Your songs and favorites are kept.",
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    is UpdateState.Failed -> Text(state.message, color = Accent, modifier = Modifier.padding(top = 4.dp))
+                    else -> {}
+                }
+
+                Text("About", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
+                Text("${repository.songs.size} songs are on this phone and work offline. Use Add to bring in your own chord sheets or tabs.")
                 Text(
                     "Open source licenses",
                     fontWeight = FontWeight.Bold,

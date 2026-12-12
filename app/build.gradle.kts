@@ -12,7 +12,8 @@ android {
         applicationId = "com.muddledsoul.guitartabs"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        // On GitHub this is the build number, which the in-app update check compares against.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.1.0"
     }
 
