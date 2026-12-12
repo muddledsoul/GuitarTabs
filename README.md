@@ -58,7 +58,7 @@ The 16 bundled songs are traditional or public domain, as a sample set until the
 
 ## Chord diagrams
 
-Voicings come from the chord library in `chords/` (648 chords, 8 voicings each, see `chords/README.md`). The app reads the copy at `app/src/main/assets/chords.json`, so after rebuilding the library, copy `chords/chords.json` over it. For a chord the library does not have, the app works out voicings itself (`core/Voicing.kt`).
+Voicings come from the chord library in `chords/` (648 chords, 8 voicings each, see `chords/README.md`). The app reads the copy at `app/src/main/assets/chords.json`, so after rebuilding the library, copy `chords/chords.json` over it. Alternate tunings work the same way: `chords/tunings/openG.json` is copied to `app/src/main/assets/tunings/open-g.json`. For a chord the library does not have, the app works out voicings itself (`core/Voicing.kt`).
 
 The library includes shapes from chords-db by David Rubert (MIT). Its license is in `app/src/main/assets/licenses/` and shows under About in the app.
 

@@ -38,6 +38,7 @@ data class SongInfo(
  *   assets/songs/index.json   list of songs (id, title, artist, genre, key, capo, file)
  *   assets/songs/<file>       one ChordPro text file per song
  *   assets/chords.json        chord voicings library (a copy of chords/chords.json)
+ *   assets/tunings/<id>.json  the same for alternate tunings (copies of chords/tunings/)
  *   assets/licenses/          license texts shown on the About screen
  */
 class Repository(context: Context) {
@@ -200,13 +201,13 @@ class Repository(context: Context) {
         set(value) = prefs.edit().putFloat(KEY_FONT, value).apply()
 
     /**
-     * Voicings for a chord in a tuning. Standard tuning uses the bundled chord library;
-     * other tunings, and chords the library lacks, are worked out on the spot.
+     * Voicings for a chord in a tuning, from the bundled chord library for that tuning.
+     * Tunings and chords the library lacks are worked out on the spot.
      */
     fun voicings(chordName: String, tuning: Tuning = Tuning.STANDARD): List<Voicing> {
         val chord = Chord.parse(chordName) ?: return emptyList()
         return voicingCache.getOrPut(tuning.id + ":" + chord.canonicalName) {
-            val fromLibrary = if (tuning.isStandard) library?.voicings(chord).orEmpty() else emptyList()
+            val fromLibrary = libraryFor(tuning)?.voicings(chord).orEmpty()
             fromLibrary.ifEmpty { VoicingGenerator.generate(chord, tuning.pitchClasses) }
         }
     }
@@ -268,11 +269,17 @@ class Repository(context: Context) {
         }
     }
 
-    private fun loadChordLibrary(): ChordLibrary? = try {
-        ChordLibrary(JSONObject(app.assets.open("chords.json").bufferedReader().use { it.readText() }))
+    private fun loadChordLibrary(asset: String = "chords.json"): ChordLibrary? = try {
+        ChordLibrary(JSONObject(app.assets.open(asset).bufferedReader().use { it.readText() }))
     } catch (e: Exception) {
         null
     }
+
+    private val tuningLibraries = HashMap<String, ChordLibrary?>()
+
+    /** Each alternate tuning has its own library file (assets/tunings/<id>.json), read the first time it is needed. */
+    private fun libraryFor(tuning: Tuning): ChordLibrary? =
+        if (tuning.isStandard) library else tuningLibraries.getOrPut(tuning.id) { loadChordLibrary("tunings/${tuning.id}.json") }
 
     /** Text of the open source licenses for bundled data, shown on the About screen. */
     fun licenses(): String = try {
