@@ -97,3 +97,35 @@ class CoreTest {
         assertNotNull(crowded)
     }
 }
+
+class TabImportTest {
+    @Test fun convertsChordsOverLyrics() {
+        val text = "[Intro]\nG  D  Em  C\n\n[Verse 1]\nG            D\nHello there, world\n   Em\nA day [live]\n\ne|--0--2--3--|\nB|--1--3--0--|\n\nplain line\nAm"
+        val out = TabImport.toChordPro(text).lines()
+        assertEquals(
+            listOf(
+                "{c: Intro}", "[G] [D] [Em] [C]", "", "{c: Verse 1}", "[G]Hello there, [D]world", "A d[Em]ay (live)", "",
+                "{sot}", "e|--0--2--3--|", "B|--1--3--0--|", "{eot}", "", "plain line", "[Am]",
+            ),
+            out,
+        )
+        val song = ChordPro.parse(out.joinToString("\n"))
+        assertEquals(listOf("G", "D", "Em", "C", "Am"), song.chords())
+    }
+
+    @Test fun leavesChordProAlone() {
+        val a = "{title: X}\n[G]Hello"
+        assertEquals(a, TabImport.toChordPro(a))
+        val b = "A[G]mazing [C]grace\nhow [D]sweet the sound"
+        assertEquals(b, TabImport.toChordPro(b))
+    }
+
+    @Test fun padsShortLyrics() {
+        assertEquals("[C]Hi   [G]", TabImport.toChordPro("C    G\nHi"))
+    }
+
+    @Test fun fileNames() {
+        assertEquals("Song Two" to "Some Band", TabImport.titleFromFileName("Some Band - Song Two.txt"))
+        assertEquals("my song" to null, TabImport.titleFromFileName("my_song.cho"))
+    }
+}

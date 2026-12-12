@@ -6,10 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.muddledsoul.guitartabs.core.Barre
 import com.muddledsoul.guitartabs.core.Chord
+import com.muddledsoul.guitartabs.core.ChordPro
+import com.muddledsoul.guitartabs.core.SongLine
+import com.muddledsoul.guitartabs.core.TabImport
 import com.muddledsoul.guitartabs.core.Notes
 import com.muddledsoul.guitartabs.core.Voicing
 import com.muddledsoul.guitartabs.core.VoicingGenerator
 import org.json.JSONObject
+import java.io.File
+import java.util.zip.ZipInputStream
 
 data class SongInfo(
     val id: String,
@@ -19,6 +24,8 @@ data class SongInfo(
     val key: String,
     val capo: Int,
     val file: String,
+    /** True for a song the user imported on this phone, stored outside the APK. */
+    val imported: Boolean = false,
 ) {
     val searchText: String = "$title $artist".lowercase()
 }
@@ -34,13 +41,110 @@ class Repository(context: Context) {
     private val app = context.applicationContext
     private val prefs = app.getSharedPreferences("guitartabs", Context.MODE_PRIVATE)
 
-    val songs: List<SongInfo> = loadIndex()
-    private val byId = songs.associateBy { it.id }
-    val artists: List<Pair<String, Int>> = songs.groupingBy { it.artist }.eachCount().toList().sortedBy { it.first.lowercase() }
-    val genres: List<Pair<String, Int>> = songs.groupingBy { it.genre }.eachCount().toList().sortedBy { it.first.lowercase() }
-
-    // Loaded before the songs are shown, because it also teaches the chord parser its suffixes.
+    // Loaded first, because it also teaches the chord parser its suffixes.
     private val library: ChordLibrary? = loadChordLibrary()
+
+    private val importDir = File(app.filesDir, "songs").apply { mkdirs() }
+    private val bundled: List<SongInfo> = loadIndex()
+
+    var songs: List<SongInfo> by mutableStateOf(emptyList())
+        private set
+    private var byId: Map<String, SongInfo> = emptyMap()
+    var artists: List<Pair<String, Int>> = emptyList()
+        private set
+    var genres: List<Pair<String, Int>> = emptyList()
+        private set
+
+    init {
+        refresh()
+    }
+
+    private fun refresh() {
+        val all = (bundled + loadImported()).sortedBy { it.title.lowercase() }
+        byId = all.associateBy { it.id }
+        artists = all.groupingBy { it.artist }.eachCount().toList().sortedBy { it.first.lowercase() }
+        genres = all.groupingBy { it.genre }.eachCount().toList().sortedBy { it.first.lowercase() }
+        songs = all
+    }
+
+    private fun loadImported(): List<SongInfo> = importDir.listFiles().orEmpty().filter { it.extension == "cho" }.mapNotNull { file ->
+        try {
+            val meta = ChordPro.parse(file.readText()).meta
+            SongInfo(
+                id = file.nameWithoutExtension,
+                title = meta["title"] ?: file.nameWithoutExtension,
+                artist = meta["artist"] ?: "Unknown artist",
+                genre = meta["genre"] ?: IMPORTED_GENRE,
+                key = meta["key"].orEmpty(),
+                capo = meta["capo"]?.toIntOrNull() ?: 0,
+                file = file.name,
+                imported = true,
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Saves a text sheet the user picked as a song on this phone. Plain "chords over lyrics"
+     * text is converted to ChordPro. Returns the new song's title, or null if the text had no chords.
+     */
+    fun importSong(fileName: String, text: String): String? = saveImport(fileName, text)?.also { refresh() }
+
+    /**
+     * Imports a picked file. A zip is treated as a song pack: every text sheet inside it is imported.
+     * Returns how many songs were added and how many files were skipped.
+     */
+    fun importFile(fileName: String, bytes: ByteArray): Pair<Int, Int> {
+        var added = 0
+        var skipped = 0
+        val isZip = bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+        if (!isZip) {
+            if (saveImport(fileName, bytes.toString(Charsets.UTF_8)) != null) added++ else skipped++
+        } else {
+            ZipInputStream(bytes.inputStream()).use { zip ->
+                var entries = 0
+                while (entries++ < MAX_PACK_FILES) {
+                    val entry = zip.nextEntry ?: break
+                    val name = entry.name.substringAfterLast('/')
+                    if (entry.isDirectory || name.startsWith(".") || name.substringAfterLast('.', "").lowercase() !in SHEET_EXTENSIONS) continue
+                    val buffer = ByteArray(MAX_IMPORT_CHARS * 2)
+                    var size = 0
+                    while (size < buffer.size) {
+                        val read = zip.read(buffer, size, buffer.size - size)
+                        if (read <= 0) break
+                        size += read
+                    }
+                    if (saveImport(name, String(buffer, 0, size, Charsets.UTF_8)) != null) added++ else skipped++
+                }
+            }
+        }
+        if (added > 0) refresh()
+        return added to skipped
+    }
+
+    private fun saveImport(fileName: String, text: String): String? {
+        var body = TabImport.toChordPro(text.take(MAX_IMPORT_CHARS))
+        val parsed = ChordPro.parse(body)
+        if (parsed.chords().isEmpty() && parsed.lines.none { it is SongLine.Tab }) return null
+        val (nameTitle, nameArtist) = TabImport.titleFromFileName(fileName)
+        val title = parsed.meta["title"] ?: nameTitle
+        val header = StringBuilder()
+        if (parsed.meta["title"] == null) header.append("{title: $title}\n")
+        if (parsed.meta["artist"] == null && nameArtist != null) header.append("{artist: $nameArtist}\n")
+        body = header.toString() + body
+        val slug = title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').take(40).ifEmpty { "song" }
+        val id = "my-" + slug + "-" + Integer.toHexString(body.hashCode())
+        File(importDir, "$id.cho").writeText(body)
+        return title
+    }
+
+    fun deleteImported(song: SongInfo) {
+        if (!song.imported) return
+        File(importDir, song.file).delete()
+        if (song.id in favorites) toggleFavorite(song.id)
+        refresh()
+    }
     private val voicingCache = HashMap<String, List<Voicing>>()
 
     var favorites: Set<String> by mutableStateOf(prefs.getStringSet(KEY_FAVORITES, emptySet())!!.toSet())
@@ -49,7 +153,8 @@ class Repository(context: Context) {
     fun song(id: String): SongInfo? = byId[id]
 
     fun body(song: SongInfo): String = try {
-        app.assets.open("songs/${song.file}").bufferedReader().use { it.readText() }
+        if (song.imported) File(importDir, song.file).readText()
+        else app.assets.open("songs/${song.file}").bufferedReader().use { it.readText() }
     } catch (e: Exception) {
         "{c: This song could not be loaded}"
     }
@@ -92,7 +197,7 @@ class Repository(context: Context) {
                 capo = o.optInt("capo", 0),
                 file = o.optString("file", o.getString("id") + ".cho"),
             )
-        }.sortedBy { it.title.lowercase() }
+        }
     } catch (e: Exception) {
         emptyList()
     }
@@ -153,5 +258,9 @@ class Repository(context: Context) {
         const val KEY_FAVORITES = "favorites"
         const val KEY_SPEED = "scroll_speed"
         const val KEY_FONT = "font_size"
+        const val IMPORTED_GENRE = "My songs"
+        const val MAX_IMPORT_CHARS = 200_000
+        const val MAX_PACK_FILES = 20_000
+        val SHEET_EXTENSIONS = setOf("cho", "crd", "chopro", "chordpro", "pro", "chord", "tab", "txt")
     }
 }

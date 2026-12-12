@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -84,6 +85,22 @@ fun SongScreen(song: SongInfo, repository: Repository, onBack: () -> Unit) {
     var playing by remember(song.id) { mutableStateOf(false) }
     var openChord by remember { mutableStateOf<String?>(null) }
     val scroll = rememberScrollState()
+    var confirmDelete by remember { mutableStateOf(false) }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete this song?") },
+            text = { Text("It will be removed from this phone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    onBack()
+                    repository.deleteImported(song)
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        )
+    }
     val density = LocalDensity.current
 
     // Autoscroll: move a little on every frame so it stays smooth at any speed.
@@ -124,6 +141,7 @@ fun SongScreen(song: SongInfo, repository: Repository, onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    if (song.imported) TextButton(onClick = { confirmDelete = true }) { Text("Delete") }
                     val favorite = song.id in repository.favorites
                     IconButton(onClick = { repository.toggleFavorite(song.id) }) {
                         Icon(

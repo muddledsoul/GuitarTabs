@@ -35,7 +35,7 @@ object ChordPro {
                 when (name) {
                     "title", "t" -> meta["title"] = value
                     "artist", "subtitle", "st" -> meta["artist"] = value
-                    "key", "capo", "tuning", "tempo", "time" -> meta[name] = value
+                    "key", "capo", "tuning", "tempo", "time", "genre" -> meta[name] = value
                     "comment", "c", "ci", "comment_italic" -> lines.add(SongLine.Section(value))
                     "start_of_chorus", "soc" -> lines.add(SongLine.Section(value.ifEmpty { "Chorus" }))
                     "start_of_verse", "sov" -> lines.add(SongLine.Section(value.ifEmpty { "Verse" }))

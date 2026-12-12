@@ -11,6 +11,7 @@ An offline guitar tabs app for Android, in the style of a chords-over-lyrics tab
 - Favorites
 - Search, and browse by artist and genre
 - Tab blocks (six-line tablature) scroll sideways instead of wrapping
+- Add songs: import your own text files (chords over lyrics, ChordPro or tabs) or a zip pack of them, with links to sites where chord sheets can be found. Imported songs are stored on the phone, not in the APK.
 
 ## Build it
 
