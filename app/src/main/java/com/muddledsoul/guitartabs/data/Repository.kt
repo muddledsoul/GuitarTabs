@@ -189,6 +189,9 @@ class Repository(context: Context) {
 
     fun song(id: String): SongInfo? = byId[id]
 
+    /** The song opened most recently, used to prefill the title when its full version is shared back in. */
+    var lastViewed: SongInfo? = null
+
     fun songsInGenre(name: String): List<SongInfo> = songs.filter { it.genre == name || name in it.tags }
 
     fun body(song: SongInfo): String = try {

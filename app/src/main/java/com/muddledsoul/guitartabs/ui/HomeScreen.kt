@@ -489,8 +489,9 @@ fun SaveSongDialog(text: String, repository: Repository, onSaved: (String?) -> U
             else -> "" to ""
         }
     }
-    var title by remember(text) { mutableStateOf(guess.first) }
-    var artist by remember(text) { mutableStateOf(guess.second) }
+    val viewed = repository.lastViewed?.takeIf { it.chordsOnly }
+    var title by remember(text) { mutableStateOf(guess.first.ifEmpty { viewed?.title.orEmpty() }) }
+    var artist by remember(text) { mutableStateOf(guess.second.ifEmpty { viewed?.artist.orEmpty() }) }
     var failed by remember(text) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,

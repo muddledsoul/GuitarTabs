@@ -48,6 +48,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.LinkAnnotation
@@ -80,6 +83,7 @@ private const val MAX_FONT = 24f
 @Composable
 fun SongScreen(song: SongInfo, repository: Repository, onBack: () -> Unit) {
     val parsed = remember(song.id) { ChordPro.parse(repository.body(song)) }
+    LaunchedEffect(song.id) { repository.lastViewed = song }
     var transpose by remember(song.id) { mutableIntStateOf(repository.transposeFor(song.id)) }
     var speed by remember { mutableFloatStateOf(repository.scrollSpeed) }
     var fontSize by remember { mutableFloatStateOf(repository.fontSize) }
@@ -202,6 +206,35 @@ fun SongScreen(song: SongInfo, repository: Repository, onBack: () -> Unit) {
                     .padding(horizontal = sidePadding, vertical = 8.dp)
             ) {
                 SongHeader(song, parsed.meta, transpose, repository.tuningFor(song))
+                if (song.chordsOnly) {
+                    // The catalog has chords but no lyrics. This opens the phone's browser on a search,
+                    // and the page's text can then be shared back to the app to keep it offline.
+                    val context = LocalContext.current
+                    Text(
+                        "Find lyrics and tab online",
+                        color = Accent,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Panel)
+                            .clickable {
+                                val query = "${song.title} ${song.artist} chords"
+                                try {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query))))
+                                } catch (e: Exception) {
+                                    // No browser installed.
+                                }
+                            }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                    Text(
+                        "On the page, select the chords and lyrics, tap Share, and pick Guitar Tabs to save the full song.",
+                        color = Muted,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
                 val chords = remember(parsed, transpose) { parsed.chords().map { Chord.transposeName(it, transpose) }.distinct() }
                 if (chords.isNotEmpty()) {
                     Row(
