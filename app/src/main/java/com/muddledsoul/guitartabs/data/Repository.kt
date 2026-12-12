@@ -254,7 +254,24 @@ class Repository(context: Context) {
     private fun catalogBody(song: SongInfo): String {
         val chunk = song.catalogLine / CATALOG_CHUNK
         val line = app.assets.open("catalog/b$chunk.txt").bufferedReader().useLines { it.elementAt(song.catalogLine % CATALOG_CHUNK) }
-        return CatalogFormat.toChordPro(line, song.title, song.artist)
+        val lyrics = lyricsFile(song).takeIf { it.exists() }?.readText()
+        return if (lyrics == null) CatalogFormat.toChordPro(line, song.title, song.artist)
+        else CatalogFormat.withLyrics(line, lyrics, song.title, song.artist)
+    }
+
+    // Lyrics the user fetched for a catalog song, kept on the phone.
+    private val lyricsDir = File(app.filesDir, "lyrics")
+    private fun lyricsFile(song: SongInfo) = File(lyricsDir, song.id + ".txt")
+
+    fun hasLyrics(song: SongInfo): Boolean = lyricsFile(song).exists()
+
+    fun saveLyrics(song: SongInfo, lyrics: String) {
+        lyricsDir.mkdirs()
+        lyricsFile(song).writeText(lyrics)
+    }
+
+    fun removeLyrics(song: SongInfo) {
+        lyricsFile(song).delete()
     }
 
     private fun loadIndex(): List<SongInfo> = try {

@@ -205,4 +205,22 @@ class CatalogFormatTest {
         val row = ChordLayout.layout(verse.segments, 40).single()
         assertEquals(listOf(0, 6, 12, 18), row.chords.map { it.column })
     }
+
+    @Test fun laysLyricsUnderChords() {
+        val text = CatalogFormat.withLyrics(
+            "Intro|C G;Verse 1|F C G Am;Chorus 1|F G",
+            "one two three four\nfive six seven eight\n\nla la la\n\nlast verse [x]",
+            "T", "A",
+        )
+        val lines = text.lines()
+        assertTrue("[F]one two [C]three four" in lines)
+        assertTrue("[G]five six [Am]seven eight" in lines)
+        assertTrue("[F]la [G]la la" in lines)
+        assertTrue("[F]last [C]verse [G](x)" in lines) // extra verse reuses the first sung section
+        val song = ChordPro.parse(text)
+        assertEquals(listOf("C", "G", "F", "Am"), song.chords())
+        assertEquals(SongLine.Section("Chord placement is estimated"), song.lines[0])
+        // No lyrics, or nothing sung: falls back to the plain chord chart.
+        assertEquals(CatalogFormat.toChordPro("Intro|C G", "T", "A"), CatalogFormat.withLyrics("Intro|C G", "words", "T", "A"))
+    }
 }

@@ -367,7 +367,7 @@ private fun AboutDialog(repository: Repository, onDismiss: () -> Unit) {
 
                 Text("Updates", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
                 Text(
-                    "Version ${Updater.installedVersion(context)}, build $build. The app only goes online when you press this button.",
+                    "Version ${Updater.installedVersion(context)}, build $build. The app only goes online when you press this button, or Get lyrics on a song.",
                     color = Muted,
                     style = MaterialTheme.typography.bodySmall,
                 )

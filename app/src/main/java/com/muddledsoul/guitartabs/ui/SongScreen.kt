@@ -70,7 +70,12 @@ import com.muddledsoul.guitartabs.core.ChordLayout
 import com.muddledsoul.guitartabs.core.ChordPro
 import com.muddledsoul.guitartabs.core.SongLine
 import com.muddledsoul.guitartabs.core.Tuning
+import com.muddledsoul.guitartabs.data.LyricsFetcher
 import com.muddledsoul.guitartabs.data.Repository
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.muddledsoul.guitartabs.data.SongInfo
 import kotlin.math.roundToInt
 
@@ -82,7 +87,10 @@ private const val MAX_FONT = 24f
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongScreen(song: SongInfo, repository: Repository, onBack: () -> Unit) {
-    val parsed = remember(song.id) { ChordPro.parse(repository.body(song)) }
+    var lyricsVersion by remember(song.id) { mutableIntStateOf(0) } // bumped when lyrics are added or removed
+    val parsed = remember(song.id, lyricsVersion) { ChordPro.parse(repository.body(song)) }
+    val scope = rememberCoroutineScope()
+    var lyricsStatus by remember(song.id) { mutableStateOf<String?>(null) }
     LaunchedEffect(song.id) { repository.lastViewed = song }
     var transpose by remember(song.id) { mutableIntStateOf(repository.transposeFor(song.id)) }
     var speed by remember { mutableFloatStateOf(repository.scrollSpeed) }
@@ -210,26 +218,43 @@ fun SongScreen(song: SongInfo, repository: Repository, onBack: () -> Unit) {
                     // The catalog has chords but no lyrics. This opens the phone's browser on a search,
                     // and the page's text can then be shared back to the app to keep it offline.
                     val context = LocalContext.current
-                    Text(
-                        "Find lyrics and tab online",
-                        color = Accent,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Panel)
-                            .clickable {
-                                val query = "${song.title} ${song.artist} chords"
-                                try {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query))))
-                                } catch (e: Exception) {
-                                    // No browser installed.
+                    val hasLyrics = remember(song.id, lyricsVersion) { repository.hasLyrics(song) }
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        HeaderButton(if (hasLyrics) "Remove lyrics" else "Get lyrics") {
+                            if (hasLyrics) {
+                                repository.removeLyrics(song)
+                                lyricsStatus = null
+                                lyricsVersion++
+                            } else {
+                                lyricsStatus = "Looking for lyrics"
+                                scope.launch {
+                                    lyricsStatus = try {
+                                        val lyrics = withContext(Dispatchers.IO) { LyricsFetcher.fetch(song.title, song.artist) }
+                                        if (lyrics == null) {
+                                            "No lyrics were found for this song. Try Find online."
+                                        } else {
+                                            repository.saveLyrics(song, lyrics)
+                                            lyricsVersion++
+                                            null
+                                        }
+                                    } catch (e: Exception) {
+                                        "Could not get lyrics. Check that you are online and try again."
+                                    }
                                 }
                             }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
+                        }
+                        HeaderButton("Find online") {
+                            val query = "${song.title} ${song.artist} chords"
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query))))
+                            } catch (e: Exception) {
+                                // No browser installed.
+                            }
+                        }
+                    }
                     Text(
-                        "On the page, select the chords and lyrics, tap Share, and pick Guitar Tabs to save the full song.",
+                        lyricsStatus ?: if (hasLyrics) "Lyrics are saved on this phone. Chords are spread over each line as an estimate. For exact placement, use Find online, then share the page's chords and lyrics to Guitar Tabs."
+                        else "Get lyrics downloads this song's lyrics once and keeps them offline. Find online opens your browser, where you can share a full chord sheet back to Guitar Tabs.",
                         color = Muted,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
@@ -371,6 +396,20 @@ private fun Controls(
             }
         }
     }
+}
+
+@Composable
+private fun HeaderButton(label: String, onClick: () -> Unit) {
+    Text(
+        label,
+        color = Accent,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(Panel)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
 }
 
 @Composable
