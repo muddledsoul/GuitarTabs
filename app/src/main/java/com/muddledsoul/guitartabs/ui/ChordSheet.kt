@@ -32,12 +32,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
+import com.muddledsoul.guitartabs.core.Tuning
 import com.muddledsoul.guitartabs.core.Voicing
 
 /** Slides up when a chord is tapped: a fretboard diagram and a way to step through other voicings. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChordSheet(name: String, voicings: List<Voicing>, onDismiss: () -> Unit) {
+fun ChordSheet(name: String, voicings: List<Voicing>, tuning: Tuning, onDismiss: () -> Unit) {
     var index by remember(name) { mutableIntStateOf(0) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Panel) {
         Column(
@@ -45,6 +47,7 @@ fun ChordSheet(name: String, voicings: List<Voicing>, onDismiss: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(name, color = Accent, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
+            Text(tuning.name, color = Muted, style = MaterialTheme.typography.bodySmall)
             if (voicings.isEmpty()) {
                 Text("No diagram for this chord yet.", color = Muted, modifier = Modifier.padding(32.dp))
                 return@Column
@@ -52,7 +55,8 @@ fun ChordSheet(name: String, voicings: List<Voicing>, onDismiss: () -> Unit) {
             val voicing = voicings[index.coerceIn(0, voicings.size - 1)]
             ChordDiagram(voicing, Modifier.padding(top = 8.dp).size(width = 220.dp, height = 250.dp))
             Text(
-                voicing.frets.joinToString(" ") { if (it < 0) "x" else it.toString() },
+                tuning.letters + "\n" + voicing.frets.joinToString(" ") { if (it < 0) "x" else it.toString() },
+                textAlign = TextAlign.Center,
                 color = Muted,
                 fontFamily = FontFamily.Monospace,
                 modifier = Modifier.padding(vertical = 8.dp),

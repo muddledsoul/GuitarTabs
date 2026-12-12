@@ -28,6 +28,8 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.material3.OutlinedTextField as Field
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.AlertDialog
@@ -54,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.muddledsoul.guitartabs.core.Tuning
 import com.muddledsoul.guitartabs.data.Repository
 import com.muddledsoul.guitartabs.data.SongInfo
 
@@ -88,6 +91,8 @@ fun HomeScreen(repository: Repository, onOpen: (Screen) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showImport by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+    var pasted by remember { mutableStateOf<String?>(null) }
     var importing by remember { mutableStateOf(false) }
     var importResult by remember { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -129,7 +134,22 @@ fun HomeScreen(repository: Repository, onOpen: (Screen) -> Unit) {
                 showImport = false
                 picker.launch(arrayOf("*/*"))
             },
+            onPaste = {
+                showImport = false
+                pasted = clipboard.getText()?.text.orEmpty()
+            },
             onDismiss = { showImport = false },
+        )
+    }
+    pasted?.let { text ->
+        SaveSongDialog(
+            text = text,
+            repository = repository,
+            onSaved = { id ->
+                pasted = null
+                if (id != null) onOpen(Screen.Song(id))
+            },
+            onDismiss = { pasted = null },
         )
     }
     if (importing) {
@@ -149,7 +169,8 @@ fun HomeScreen(repository: Repository, onOpen: (Screen) -> Unit) {
             TopAppBar(
                 title = { Text("Guitar Tabs", fontWeight = FontWeight.Bold) },
                 actions = {
-                    TextButton(onClick = { showImport = true }) { Text("Add songs") }
+                    TextButton(onClick = { showImport = true }) { Text("Add") }
+                    TextButton(onClick = { onOpen(Screen.Tuner) }) { Text("Tuner") }
                     TextButton(onClick = { showAbout = true }) { Text("About") }
                 },
             )
@@ -171,6 +192,9 @@ fun HomeScreen(repository: Repository, onOpen: (Screen) -> Unit) {
                     }
                 },
             )
+            Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                TuningPicker(repository.myTuning, label = "My tuning: ") { repository.chooseTuning(it) }
+            }
             TabRow(selectedTabIndex = tab) {
                 TABS.forEachIndexed { index, label ->
                     Tab(
@@ -248,6 +272,7 @@ private fun SongList(
         return
     }
     val favorites = repository.favorites
+    val myTuning = repository.myTuning
     LazyColumn(Modifier.fillMaxSize()) {
         items(songs, key = { it.id }) { song ->
             Row(
@@ -259,9 +284,10 @@ private fun SongList(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(song.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val matches = song.tuning == myTuning.id
                     Text(
-                        "${song.artist} · ${song.genre}",
-                        color = Muted,
+                        "${song.artist} · ${song.genre}" + if (song.tuning != "standard" || !myTuning.isStandard) " · " + Tuning.byId(song.tuning).shortName else "",
+                        color = if (matches && !myTuning.isStandard) Accent else Muted,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -321,7 +347,7 @@ private fun AboutDialog(repository: Repository, onDismiss: () -> Unit) {
         title = { Text("About") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Guitar Tabs works fully offline, with ${repository.songs.size} songs on this phone. Use Add songs to bring in your own chord sheets or tabs from text files.")
+                Text("Guitar Tabs works fully offline, with ${repository.songs.size} songs on this phone. Use Add to bring in your own chord sheets or tabs from text files.")
                 Text(
                     "Open source licenses",
                     fontWeight = FontWeight.Bold,
@@ -335,7 +361,7 @@ private fun AboutDialog(repository: Repository, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ImportDialog(onPick: () -> Unit, onDismiss: () -> Unit) {
+private fun ImportDialog(onPick: () -> Unit, onPaste: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -343,13 +369,16 @@ private fun ImportDialog(onPick: () -> Unit, onDismiss: () -> Unit) {
         title = { Text("Add songs") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Import text files with chords over lyrics, ChordPro files, tabs, or a zip pack of them. Imported songs stay on this phone.")
-                Button(onClick = onPick, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+                Text("Save songs with lyrics, chords and tabs onto this phone. They work offline with scrolling, transpose and chord diagrams, and never leave the phone.")
+                Button(onClick = onPick, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                     Text("Import from files")
+                }
+                Button(onClick = onPaste, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                    Text("Paste a copied song")
                 }
                 Text("Where to find songs", fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 4.dp))
                 Text(
-                    "Copy a song into a text file, or download a pack, then import it here.",
+                    "While online, select a song's chords and lyrics or tab on any site, then either copy it and use Paste here, or tap Share and pick Guitar Tabs. It is then saved for offline use.",
                     color = Muted,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -372,5 +401,62 @@ private fun ImportDialog(onPick: () -> Unit, onDismiss: () -> Unit) {
                 }
             }
         },
+    )
+}
+
+/** Asks for a title and artist, then saves pasted or shared text as a song on this phone. */
+@Composable
+fun SaveSongDialog(text: String, repository: Repository, onSaved: (String?) -> Unit, onDismiss: () -> Unit) {
+    val firstLine = remember(text) { text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty() }
+    val looksLikeLink = remember(text) { text.trim().lines().size <= 2 && firstLine.startsWith("http") }
+    // Many pages head the text with "Title by Artist" or "Artist - Title".
+    val guess = remember(firstLine) {
+        val cleaned = firstLine.replace(Regex("(?i)\\s*(chords|tabs?|ukulele|lyrics)\\b.*$"), "").take(80)
+        when {
+            looksLikeLink || cleaned.length > 60 -> "" to ""
+            cleaned.contains(" by ", ignoreCase = true) -> cleaned.substringBefore(" by ").trim() to cleaned.substringAfter(" by ").trim()
+            cleaned.contains(" - ") -> cleaned.substringAfter(" - ").trim() to cleaned.substringBefore(" - ").trim()
+            else -> "" to ""
+        }
+    }
+    var title by remember(text) { mutableStateOf(guess.first) }
+    var artist by remember(text) { mutableStateOf(guess.second) }
+    var failed by remember(text) { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Save song") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                when {
+                    text.isBlank() -> Text("The clipboard is empty. Copy a song's chords and lyrics or tab first.")
+                    looksLikeLink -> Text("That is only a link. This app works offline and cannot open web pages, so select the song's text on the page and copy or share that.")
+                    failed -> Text("No chords or tab were found in that text, so it was not saved.")
+                    else -> {
+                        Field(value = title, onValueChange = { title = it }, label = { Text("Song title") }, singleLine = true)
+                        Field(value = artist, onValueChange = { artist = it }, label = { Text("Artist") }, singleLine = true, modifier = Modifier.padding(top = 8.dp))
+                        Text(
+                            text.trim().take(300),
+                            color = Muted,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 8,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (text.isNotBlank() && !looksLikeLink && !failed) {
+                TextButton(
+                    enabled = title.isNotBlank(),
+                    onClick = {
+                        val id = repository.importText(title.trim(), artist.trim(), text)
+                        if (id == null) failed = true else onSaved(id)
+                    },
+                ) { Text("Save") }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(if (failed || looksLikeLink || text.isBlank()) "Close" else "Cancel") } },
     )
 }

@@ -9,6 +9,7 @@ import com.muddledsoul.guitartabs.core.Chord
 import com.muddledsoul.guitartabs.core.ChordPro
 import com.muddledsoul.guitartabs.core.SongLine
 import com.muddledsoul.guitartabs.core.TabImport
+import com.muddledsoul.guitartabs.core.Tuning
 import com.muddledsoul.guitartabs.core.Notes
 import com.muddledsoul.guitartabs.core.Voicing
 import com.muddledsoul.guitartabs.core.VoicingGenerator
@@ -24,6 +25,8 @@ data class SongInfo(
     val key: String,
     val capo: Int,
     val file: String,
+    /** Id of the tuning the song is played in, see [Tuning.ALL]. */
+    val tuning: String = "standard",
     /** True for a song the user imported on this phone, stored outside the APK. */
     val imported: Boolean = false,
 ) {
@@ -55,12 +58,28 @@ class Repository(context: Context) {
     var genres: List<Pair<String, Int>> = emptyList()
         private set
 
+
+    /** The tuning the user's guitar is in. Songs in it are listed first and chord shapes are drawn for it. */
+    var myTuning: Tuning by mutableStateOf(Tuning.byId(prefs.getString(KEY_TUNING, null)))
+        private set
+
+    fun chooseTuning(tuning: Tuning) {
+        myTuning = tuning
+        prefs.edit().putString(KEY_TUNING, tuning.id).apply()
+        refresh()
+    }
+
+    /** Tuning to draw chord shapes in: the song's own when it names one, otherwise the user's. */
+    fun tuningFor(song: SongInfo): Tuning = if (song.tuning != "standard") Tuning.byId(song.tuning) else myTuning
+
     init {
         refresh()
     }
 
     private fun refresh() {
-        val all = (bundled + loadImported()).sortedBy { it.title.lowercase() }
+        val mine = myTuning.id
+        // Songs in the user's tuning first, then by title.
+        val all = (bundled + loadImported()).sortedWith(compareBy({ it.tuning != mine }, { it.title.lowercase() }))
         byId = all.associateBy { it.id }
         artists = all.groupingBy { it.artist }.eachCount().toList().sortedBy { it.first.lowercase() }
         genres = all.groupingBy { it.genre }.eachCount().toList().sortedBy { it.first.lowercase() }
@@ -78,6 +97,7 @@ class Repository(context: Context) {
                 key = meta["key"].orEmpty(),
                 capo = meta["capo"]?.toIntOrNull() ?: 0,
                 file = file.name,
+                tuning = Tuning.find(meta["tuning"]).id,
                 imported = true,
             )
         } catch (e: Exception) {
@@ -87,9 +107,13 @@ class Repository(context: Context) {
 
     /**
      * Saves a text sheet the user picked as a song on this phone. Plain "chords over lyrics"
-     * text is converted to ChordPro. Returns the new song's title, or null if the text had no chords.
+     * text is converted to ChordPro. 
      */
-    fun importSong(fileName: String, text: String): String? = saveImport(fileName, text)?.also { refresh() }
+    /** Saves pasted or shared text as a song. Returns the new song's id, or null if the text had no chords or tab. */
+    fun importText(title: String, artist: String, text: String): String? {
+        val name = if (artist.isBlank()) "$title.txt" else "$artist - $title.txt"
+        return saveImport(name, text)?.also { refresh() }
+    }
 
     /**
      * Imports a picked file. A zip is treated as a song pack: every text sheet inside it is imported.
@@ -136,7 +160,7 @@ class Repository(context: Context) {
         val slug = title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').take(40).ifEmpty { "song" }
         val id = "my-" + slug + "-" + Integer.toHexString(body.hashCode())
         File(importDir, "$id.cho").writeText(body)
-        return title
+        return id
     }
 
     fun deleteImported(song: SongInfo) {
@@ -175,11 +199,15 @@ class Repository(context: Context) {
         get() = prefs.getFloat(KEY_FONT, 14f)
         set(value) = prefs.edit().putFloat(KEY_FONT, value).apply()
 
-    /** Voicings from the bundled chord library, or worked out on the spot when it has none. */
-    fun voicings(chordName: String): List<Voicing> {
+    /**
+     * Voicings for a chord in a tuning. Standard tuning uses the bundled chord library;
+     * other tunings, and chords the library lacks, are worked out on the spot.
+     */
+    fun voicings(chordName: String, tuning: Tuning = Tuning.STANDARD): List<Voicing> {
         val chord = Chord.parse(chordName) ?: return emptyList()
-        return voicingCache.getOrPut(chord.canonicalName) {
-            library?.voicings(chord).orEmpty().ifEmpty { VoicingGenerator.generate(chord) }
+        return voicingCache.getOrPut(tuning.id + ":" + chord.canonicalName) {
+            val fromLibrary = if (tuning.isStandard) library?.voicings(chord).orEmpty() else emptyList()
+            fromLibrary.ifEmpty { VoicingGenerator.generate(chord, tuning.pitchClasses) }
         }
     }
 
@@ -196,6 +224,7 @@ class Repository(context: Context) {
                 key = o.optString("key", ""),
                 capo = o.optInt("capo", 0),
                 file = o.optString("file", o.getString("id") + ".cho"),
+                tuning = Tuning.find(o.optString("tuning", "")).id,
             )
         }
     } catch (e: Exception) {
@@ -258,6 +287,7 @@ class Repository(context: Context) {
         const val KEY_FAVORITES = "favorites"
         const val KEY_SPEED = "scroll_speed"
         const val KEY_FONT = "font_size"
+        const val KEY_TUNING = "my_tuning"
         const val IMPORTED_GENRE = "My songs"
         const val MAX_IMPORT_CHARS = 200_000
         const val MAX_PACK_FILES = 20_000

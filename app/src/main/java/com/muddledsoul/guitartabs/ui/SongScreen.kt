@@ -66,6 +66,7 @@ import com.muddledsoul.guitartabs.core.Chord
 import com.muddledsoul.guitartabs.core.ChordLayout
 import com.muddledsoul.guitartabs.core.ChordPro
 import com.muddledsoul.guitartabs.core.SongLine
+import com.muddledsoul.guitartabs.core.Tuning
 import com.muddledsoul.guitartabs.data.Repository
 import com.muddledsoul.guitartabs.data.SongInfo
 import kotlin.math.roundToInt
@@ -200,7 +201,7 @@ fun SongScreen(song: SongInfo, repository: Repository, onBack: () -> Unit) {
                     .verticalScroll(scroll)
                     .padding(horizontal = sidePadding, vertical = 8.dp)
             ) {
-                SongHeader(song, parsed.meta, transpose)
+                SongHeader(song, parsed.meta, transpose, repository.tuningFor(song))
                 val chords = remember(parsed, transpose) { parsed.chords().map { Chord.transposeName(it, transpose) }.distinct() }
                 if (chords.isNotEmpty()) {
                     Row(
@@ -275,18 +276,19 @@ fun SongScreen(song: SongInfo, repository: Repository, onBack: () -> Unit) {
     }
 
     openChord?.let { name ->
-        ChordSheet(name = name, voicings = remember(name) { repository.voicings(name) }, onDismiss = { openChord = null })
+        val tuning = repository.tuningFor(song)
+        ChordSheet(name = name, voicings = remember(name, tuning) { repository.voicings(name, tuning) }, tuning = tuning, onDismiss = { openChord = null })
     }
 }
 
 @Composable
-private fun SongHeader(song: SongInfo, meta: Map<String, String>, transpose: Int) {
+private fun SongHeader(song: SongInfo, meta: Map<String, String>, transpose: Int, tuning: Tuning) {
     val details = buildList {
         val key = meta["key"] ?: song.key
         if (key.isNotBlank()) add("Key: " + Chord.transposeName(key, transpose))
         val capo = meta["capo"]?.toIntOrNull() ?: song.capo
         if (capo > 0) add("Capo: fret $capo")
-        add("Tuning: " + (meta["tuning"] ?: "Standard"))
+        add("Tuning: " + tuning.shortName)
         add(song.genre)
     }
     Text(details.joinToString("   "), color = Muted, style = MaterialTheme.typography.bodySmall)

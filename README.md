@@ -11,6 +11,9 @@ An offline guitar tabs app for Android, in the style of a chords-over-lyrics tab
 - Favorites
 - Search, and browse by artist and genre
 - Tab blocks (six-line tablature) scroll sideways instead of wrapping
+- Tuner: listens through the microphone and covers standard, drop D, half and whole step down, double drop D, DADGAD, open G, D, E, A and C, and drop C
+- My tuning: pick the tuning your guitar is in, and songs in that tuning sort to the top while chord diagrams show shapes for it
+- Save a song from a web page: select its text, then copy and paste it in, or share it to the app
 - Add songs: import your own text files (chords over lyrics, ChordPro or tabs) or a zip pack of them, with links to sites where chord sheets can be found. Imported songs are stored on the phone, not in the APK.
 
 ## Build it
@@ -45,6 +48,8 @@ A[G]mazing [G7]grace, how [C]sweet the [G]sound
 e|--0--2--3--|
 {eot}
 ```
+
+Add `{tuning: Drop D}` (or `"tuning": "Drop D"` in `index.json`) for a song that is not in standard tuning. Names like `Open G` or string names like `D A D G A D` both work.
 
 `[G]` puts a chord over the next syllable, `{c: ...}` is a section heading, and `{sot}` to `{eot}` wraps tablature.
 

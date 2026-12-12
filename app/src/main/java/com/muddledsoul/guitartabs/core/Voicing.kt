@@ -20,11 +20,13 @@ data class Barre(val fret: Int, val from: Int, val to: Int)
  * for chords the bundled chord library has no entry for.
  */
 object VoicingGenerator {
-    private val OPEN = listOf(4, 9, 2, 7, 11, 4) // E A D G B E as pitch classes
+    private val STANDARD = listOf(4, 9, 2, 7, 11, 4) // E A D G B E as pitch classes
     private const val SPAN = 3
     private const val MAX_RESULTS = 12
 
-    fun generate(chord: Chord): List<Voicing> {
+    /** [open] is the pitch class of each open string, low to high, so any tuning works. */
+    fun generate(chord: Chord, open: List<Int> = STANDARD): List<Voicing> {
+        val OPEN = open
         val tones = chord.tones() ?: return emptyList()
         val bass = chord.bass ?: chord.root
         val allowed = (tones + bass).toSet()
@@ -35,10 +37,10 @@ object VoicingGenerator {
 
         val scored = HashMap<List<Int>, Pair<Voicing, Double>>()
         for (start in 1..12) {
-            val options = OPEN.map { open ->
+            val options = OPEN.map { note ->
                 val list = mutableListOf(-1)
-                if (start <= 2 && open in allowed) list.add(0)
-                for (f in start..start + SPAN) if ((open + f) % 12 in allowed) list.add(f)
+                if (start <= 2 && note in allowed) list.add(0)
+                for (f in start..start + SPAN) if ((note + f) % 12 in allowed) list.add(f)
                 list
             }
             val frets = IntArray(6)
@@ -46,7 +48,7 @@ object VoicingGenerator {
                 if (string == 6) {
                     val candidate = frets.toList()
                     if (candidate in scored) return
-                    val result = evaluate(candidate, bass, required, tones.toSet(), minStrings) ?: return
+                    val result = evaluate(candidate, OPEN, bass, required, tones.toSet(), minStrings) ?: return
                     scored[candidate] = result
                     return
                 }
@@ -69,7 +71,7 @@ object VoicingGenerator {
     }
 
     private fun evaluate(
-        frets: List<Int>, bass: Int, required: Set<Int>, tones: Set<Int>, minStrings: Int
+        frets: List<Int>, OPEN: List<Int>, bass: Int, required: Set<Int>, tones: Set<Int>, minStrings: Int
     ): Pair<Voicing, Double>? {
         val first = frets.indexOfFirst { it >= 0 }
         val last = frets.indexOfLast { it >= 0 }

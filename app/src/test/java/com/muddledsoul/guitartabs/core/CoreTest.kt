@@ -129,3 +129,68 @@ class TabImportTest {
         assertEquals("my song" to null, TabImport.titleFromFileName("my_song.cho"))
     }
 }
+
+class TunerTest {
+    private fun pluck(frequency: Double, rate: Int = 44100, size: Int = 4096) = FloatArray(size) { i ->
+        val t = i.toDouble() / rate
+        // A string has strong overtones, sometimes stronger than the fundamental.
+        (0.3 * Math.sin(2 * Math.PI * frequency * t) + 0.4 * Math.sin(2 * Math.PI * 2 * frequency * t + 0.5) +
+            0.2 * Math.sin(2 * Math.PI * 3 * frequency * t + 1.1)).toFloat() * 0.5f
+    }
+
+    @Test fun detectsEveryStringOfEveryTuning() {
+        for (tuning in Tuning.ALL) for (note in tuning.notes) for (offset in listOf(-30.0, 0.0, 20.0)) {
+            val target = Pitch.frequency(note) * Math.pow(2.0, offset / 1200)
+            val found = PitchDetector.detect(pluck(target), 44100)
+            assertNotNull("${tuning.name} ${Pitch.name(note)}", found)
+            assertEquals("${tuning.name} ${Pitch.name(note)}", offset, Pitch.cents(found!!, note), 2.0)
+        }
+    }
+
+    @Test fun ignoresSilenceAndNoise() {
+        assertNull(PitchDetector.detect(FloatArray(4096), 44100))
+        val random = java.util.Random(1)
+        assertNull(PitchDetector.detect(FloatArray(4096) { (random.nextFloat() - 0.5f) * 0.2f }, 44100))
+    }
+
+    @Test fun findsTuningsFromText() {
+        assertEquals("standard", Tuning.find(null).id)
+        assertEquals("standard", Tuning.find("Standard").id)
+        assertEquals("standard", Tuning.find("E A D G B E").id)
+        assertEquals("drop-d", Tuning.find("Drop D").id)
+        assertEquals("drop-d", Tuning.find("DADGBE").id)
+        assertEquals("dadgad", Tuning.find("D A D G A D").id)
+        assertEquals("open-g", Tuning.find("Open G tuning").id)
+        assertEquals("open-g", Tuning.find("D-G-D-G-B-D").id)
+        assertEquals("half-step-down", Tuning.find("Eb Ab Db Gb Bb Eb").id)
+        assertEquals("half-step-down", Tuning.find("Half step down").id)
+        assertEquals("double-drop-d", Tuning.find("Double Drop D").id)
+        assertEquals("D G D G B D", Tuning.byId("open-g").letters)
+    }
+
+    @Test fun voicingsFollowTheTuning() {
+        fun shapes(name: String, tuning: String) = VoicingGenerator.generate(Chord.parse(name)!!, Tuning.byId(tuning).pitchClasses)
+            .map { v -> v.frets.joinToString("") { if (it < 0) "x" else it.toString(36) } }
+        assertEquals("x00000", shapes("G", "open-g").first()) // the low string is a D, so the root starts on the next one
+        assertTrue("x55555" in shapes("C", "open-g"))
+        assertEquals("000000", shapes("D", "open-d").first())
+        assertTrue("000232" in shapes("D", "drop-d"))
+        // Every tuning can play the everyday chords, and every note in a shape belongs to the chord.
+        for (tuning in Tuning.ALL) for (name in listOf("C", "G", "D", "A", "E", "F", "Am", "Em", "Dm", "Bm", "G7", "D7", "A7", "E7", "B7", "C7")) {
+            val chord = Chord.parse(name)!!
+            val found = VoicingGenerator.generate(chord, tuning.pitchClasses)
+            assertTrue("$name in ${tuning.name}", found.isNotEmpty())
+            for (v in found) v.frets.forEachIndexed { s, f ->
+                if (f >= 0) assertTrue("$name ${tuning.id} ${v.frets}", (tuning.pitchClasses[s] + f) % 12 in chord.tones()!!)
+            }
+        }
+    }
+
+    @Test fun namesAndStrings() {
+        assertEquals("E2", Pitch.name(40))
+        assertEquals("A4", Pitch.name(69))
+        assertEquals(82.41, Pitch.frequency(40), 0.01)
+        assertEquals(1, Pitch.nearestString(112.0, Tuning.ALL[0]))
+        assertEquals(6, Tuning.ALL.minOf { it.notes.size })
+    }
+}

@@ -12,16 +12,30 @@ sealed interface Screen {
     data class Artist(val name: String) : Screen
     data class Genre(val name: String) : Screen
     data class Song(val id: String) : Screen
+    data object Tuner : Screen
 }
 
 @Composable
-fun App(repository: Repository) {
+fun App(repository: Repository, sharedText: String? = null, onSharedTextHandled: () -> Unit = {}) {
     val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
     val back: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
     BackHandler(enabled = stack.size > 1, onBack = back)
 
     val open: (Screen) -> Unit = { stack.add(it) }
+    // Text shared from another app: offer to save it as a song, whatever screen is showing.
+    if (sharedText != null) {
+        SaveSongDialog(
+            text = sharedText,
+            repository = repository,
+            onSaved = { id ->
+                onSharedTextHandled()
+                if (id != null) open(Screen.Song(id))
+            },
+            onDismiss = onSharedTextHandled,
+        )
+    }
     when (val screen = stack.last()) {
+        Screen.Tuner -> TunerScreen(repository, back)
         Screen.Home -> HomeScreen(repository, open)
         is Screen.Artist -> SongListScreen(
             title = screen.name,
