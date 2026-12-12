@@ -2,6 +2,7 @@
 """Render chord diagrams from chords.json to a static HTML page for eyeballing.
 
   python3 chords/tools/preview.py C Am F G7 "D/F#" > /tmp/chords.html
+  python3 chords/tools/preview.py --tuning openG G C D Em > /tmp/openg.html
 With no arguments it renders every chord type for C.
 Generated (non-curated) voicings get a dashed border.
 """
@@ -45,11 +46,16 @@ def svg(v):
 
 
 def main(names):
-    lib = json.load(open(os.path.join(ROOT, "chords.json")))
+    path = os.path.join(ROOT, "chords.json")
+    if names[:1] == ["--tuning"]:
+        if names[1] != "standard":
+            path = os.path.join(ROOT, "tunings", names[1] + ".json")
+        names = names[2:]
+    lib = json.load(open(path))
     chords = lib["chords"]
     if not names:
         names = ["C" + t["id"] for t in lib["types"]]
-    html = ["<html><body style='font-family:sans-serif'>"]
+    html = ["<html><body style='font-family:sans-serif'><h2>%s</h2>" % lib["tuning"]["name"]]
     for n in names:
         root = n[:2] if len(n) > 1 and n[1] in "#b" else n[:1]
         suffix = n[len(root):]
